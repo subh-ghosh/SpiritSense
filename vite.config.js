@@ -14,6 +14,25 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+// server: {
+//     proxy: {
+//       '/api': {
+//         target: process.env.VITE_GATEWAY_URL,
+//         changeOrigin: true,
+//         secure: false,
+//         configure: (proxy) => {
+//           proxy.on('proxyReq', (proxyReq, req) => {
+//             if (req.body) {
+//               const bodyData = JSON.stringify(req.body);
+//               proxyReq.setHeader('Content-Type', 'application/json');
+//               proxyReq.setHeader('Content-Length', Buffer.byteLength(bodyData));
+//               proxyReq.write(bodyData);
+//             }
+//           });
+//         }
+//       }
+//     }
+// },
 build: {
   outDir: 'dist',
 },
