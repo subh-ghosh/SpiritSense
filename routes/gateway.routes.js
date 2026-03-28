@@ -2,21 +2,22 @@ const express = require('express');
 const router = express.Router();
 const axios = require('axios');
 const { handleGoogleCallback, logout } = require('../controller/auth.controller');
+require('dotenv').config();
 
 router.get('/auth/google/callback', handleGoogleCallback);
 router.post('/auth/logout', logout);
 router.get("/auth/oauth2/authorization/google", (req, res) => {
-  res.redirect(`${process.env.AUTH_SERVICE_URL || "http://localhost:8080"}/oauth2/authorization/google`);
+    res.redirect(`${process.env.AUTH_SERVICE_URL || "http://localhost:8080"}/oauth2/authorization/google`);
 });
 router.use('/auth', async (req, res) => {
     try {
         const targetUrl = `${process.env.AUTH_SERVICE_URL}${req.originalUrl}`;
-        
+
         const response = await axios({
             method: req.method,
             url: targetUrl,
             data: req.body,
-            headers: { 
+            headers: {
                 'Content-Type': 'application/json',
                 'Cookie': req.headers.cookie || '' // Forward existing cookies to Spring
             },
@@ -32,8 +33,34 @@ router.use('/auth', async (req, res) => {
 
         res.status(response.status).json(response.data);
     } catch (error) {
-        console.error("Gateway Error:", error.message);
+        console.error("Project Gateway Error:", error.message, error.code, error.response?.status, error.response?.data);
         res.status(error.response?.status || 500).json(error.response?.data);
+    }
+});
+
+// ---------------- PROJECTS ----------------
+router.use('/projects', async (req, res) => {
+    try {
+        const targetUrl = `${process.env.PROJECT_SERVICE_URL}${req.originalUrl}`;
+        console.log("Calling Spring at:", targetUrl);
+        console.log("PROJECT_SERVICE_URL env:", process.env.PROJECT_SERVICE_URL);
+        // console.log(req.body);
+        
+
+        const response = await axios({
+            method: req.method,
+            url: targetUrl,
+            data: req.body,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Id': req.headers['x-user-id'] // extracted by  middleware
+            }
+        });
+
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        console.error("Project Gateway Error:", error.message);
+        res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
     }
 });
 

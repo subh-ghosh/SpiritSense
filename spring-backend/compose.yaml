@@ -9,7 +9,7 @@ services:
 
   # ---------------- AUTH ----------------
   auth:
-    image: springsense-authservice:v1
+    image: sankethasher/springsense-authservice:v1
     container_name: authservice
     ports:
       - "8080:8080"
