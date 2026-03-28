@@ -54,6 +54,7 @@ export default function Home() {
           {loading ? null : user ? (
             <>
               <img
+              referrerPolicy="no-referrer"
                 src={user.profilePhotoUrl}
                 alt="profile"
                 className="w-9 h-9 rounded-full border border-slate-700"
