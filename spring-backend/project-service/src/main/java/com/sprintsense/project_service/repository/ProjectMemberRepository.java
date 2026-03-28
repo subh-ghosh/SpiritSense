@@ -11,4 +11,6 @@ public interface ProjectMemberRepository extends MongoRepository<ProjectMember, 
     List<ProjectMember> findByUserId(String userId);
     List<ProjectMember> findByProjectId(String projectId);
     boolean existsByProjectIdAndUserId(String projectId, String userId);
+
+    void deleteByProjectId(String projectId);
 }

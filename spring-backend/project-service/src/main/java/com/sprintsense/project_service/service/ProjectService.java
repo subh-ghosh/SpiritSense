@@ -142,4 +142,30 @@ public class ProjectService {
             return res;
         }).filter(r -> r != null).collect(Collectors.toList());
     }
+
+    @CacheEvict(value = "user-projects", key = "#userId")
+public void deleteProject(String projectId, String userId) {
+    Project project = projectRepository.findById(projectId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
+
+    // Security check: Only the creator/owner can delete
+    if (!project.getCreatedBy().equals(userId)) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the project owner can delete this project");
+    }
+
+    // 1. Delete all project members first
+    projectMemberRepository.deleteByProjectId(projectId);
+
+    // 2. Delete the project itself
+    projectRepository.deleteById(projectId);
+
+    log.info("Project {} deleted by user {}", projectId, userId);
+
+    // 3. Optional: Publish a 'project.deleted' event to Kafka if other services need to clean up
+    try {
+        kafkaTemplate.send("project.deleted", projectId, Map.of("projectId", projectId, "deletedBy", userId));
+    } catch (Exception e) {
+        log.error("Failed to publish delete event: {}", e.getMessage());
+    }
+}
 }

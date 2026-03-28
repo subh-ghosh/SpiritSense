@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/projects")
+@RequestMapping("/api/projects")
 public class ProjectController {
 
     @Autowired
     private ProjectService projectService;
 
-    @PostMapping
+    @PostMapping("")
     public ResponseEntity<ProjectResponse> createProject(
             @Valid @RequestBody CreateProjectRequest request,
             HttpServletRequest httpRequest) {
@@ -44,7 +44,7 @@ public class ProjectController {
         return ResponseEntity.status(HttpStatus.CREATED).body(member);
     }
 
-    @GetMapping
+    @GetMapping("")
     public ResponseEntity<List<ProjectResponse>> getProjects(
             HttpServletRequest httpRequest) {
 
@@ -56,4 +56,18 @@ public class ProjectController {
         List<ProjectResponse> projects = projectService.getProjectsForUser(userId);
         return ResponseEntity.ok(projects);
     }
+
+    @DeleteMapping("/{projectId}")
+public ResponseEntity<Void> deleteProject(
+        @PathVariable String projectId,
+        HttpServletRequest httpRequest) {
+
+    String userId = httpRequest.getHeader("X-User-Id");
+    if (userId == null || userId.isBlank()) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    projectService.deleteProject(projectId, userId);
+    return ResponseEntity.noContent().build();
+}
 }
