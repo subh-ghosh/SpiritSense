@@ -1,25 +1,33 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, UserPlus, Loader2, Users } from "lucide-react";
+import { X, UserPlus, Loader2, Users, Mail } from "lucide-react";
 import api from "@/lib/axios";
 import { toast } from "react-toastify";
+import { useAuth } from "@/context/AuthContext";
 
 export default function AddMemberModal({ project, onClose }) {
   const [userId, setUserId] = useState("");
+  const [email, setEmail] = useState("");
   const [role, setRole] = useState("MEMBER");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { user } = useAuth();
 
   const handleAdd = async (e) => {
     e.preventDefault();
-    if (!userId.trim()) return;
+    if (!userId.trim() || !email.trim()) return;
     setIsSubmitting(true);
     try {
-      await api.post(`api/projects/${project.id}/members`, {
+      await api.post(`/api/projects/${project.id}/members`, {
         userId: userId.trim(),
+        email: email.trim(),
+        addedByName: user?.username || user?.name || "A teammate",
         role
+      }, {
+        headers: { "X-User-Id": user?.userId }
       });
-      toast.success("Member added successfully!");
+      toast.success("Member added! An invitation email has been sent.");
       setUserId("");
+      setEmail("");
       onClose();
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to add member");
@@ -65,22 +73,36 @@ export default function AddMemberModal({ project, onClose }) {
           </div>
 
           <p className="text-slate-500 text-xs mb-8 pl-14">
-            Enter the member's user ID to add them to this project
+            Enter the member's details — they'll receive an email invitation.
           </p>
 
           {/* Form */}
           <form onSubmit={handleAdd} className="space-y-4">
+
             {/* User ID input */}
             <div className="relative group">
               <Users className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 w-4 h-4 transition-colors" />
               <input
                 type="text"
-                placeholder="usr_xxxxxxxxxx"
+                placeholder="User ID (usr_xxxxxxxxxx)"
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
                 className="w-full bg-slate-800/40 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:bg-slate-800 transition-all text-sm"
                 required
                 autoFocus
+              />
+            </div>
+
+            {/* Email input */}
+            <div className="relative group">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 w-4 h-4 transition-colors" />
+              <input
+                type="email"
+                placeholder="Member's email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-slate-800/40 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:bg-slate-800 transition-all text-sm"
+                required
               />
             </div>
 
