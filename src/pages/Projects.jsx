@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Activity, FolderOpen, Plus, Clock, Users, ArrowLeft } from "lucide-react";
+import { Activity, FolderOpen, Plus, Clock, Users, ArrowLeft, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "@/lib/axios";
 import { toast } from "react-toastify";
+import { Trash2 } from "lucide-react";
 import CreateProjectModal from "@/components/projects/CreateProjectModal";
 import AddMemberModal from "@/components/projects/AddMemberModal";
 import {useAuth} from '@/context/AuthContext';
+
 export default function Projects() {
   const navigate = useNavigate();
   const [projects, setProjects]               = useState([]);
   const [loading, setLoading]                 = useState(true);
   const [showCreate, setShowCreate]           = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
-  const {user}= useAuth();
+  const {user,logout}= useAuth();
   
   const fetchProjects = async () => {
     try {
@@ -29,6 +31,28 @@ export default function Projects() {
     }
   };
 
+  const handleLogout = () => {
+  if (window.confirm("Are you sure you want to log out?")) {
+    logout();
+    navigate('/login');
+    toast.success("Logged out successfully");
+  }
+};
+  const handleDeleteProject = async (projectId) => {
+  if (!window.confirm("Are you sure you want to delete this project? This action cannot be undone.")) return;
+
+  try {
+    await api.delete(`/api/projects/${projectId}`, {
+      headers: { 'x-user-id': user.userId }
+    });
+    setProjects((prev) => prev.filter((p) => p.id !== projectId));
+    toast.success("Project deleted successfully");
+  } catch (error) {
+    toast.error("Failed to delete project");
+    console.error(error);
+  }
+};
+
   // useEffect(() => { fetchProjects(); }, []);
   useEffect(() => {
   if (user?.userId) {
@@ -41,14 +65,32 @@ export default function Projects() {
 
       {/* Sidebar — same as Dashboard */}
       <aside className="w-64 border-r border-slate-800/60 bg-slate-950/50 backdrop-blur-xl p-6 flex flex-col gap-8">
-        <div className="flex items-center gap-2 font-bold text-xl text-white">
-          <Activity className="text-indigo-500 w-6 h-6" /> SprintSense
-        </div>
-        <nav className="space-y-1">
-          <SidebarItem icon={<ArrowLeft size={18} />} label="Back to Dashboard" onClick={() => navigate('/dashboard')} />
-          <SidebarItem icon={<FolderOpen size={18} />} label="Projects" active />
-        </nav>
-      </aside>
+  <div className="flex items-center gap-2 font-bold text-xl text-white">
+    <Activity className="text-indigo-500 w-6 h-6" /> SprintSense
+  </div>
+  
+  <nav className="space-y-1 flex-1"> {/* Added flex-1 to push footer down */}
+    <SidebarItem 
+      icon={<ArrowLeft size={18} />} 
+      label="Back to Dashboard" 
+      onClick={() => navigate('/dashboard')} 
+    />
+    <SidebarItem 
+      icon={<FolderOpen size={18} />} 
+      label="Projects" 
+      active 
+    />
+  </nav>
+
+  {/* Logout Button Section */}
+  <div className="pt-6 border-t border-slate-800/60">
+    <SidebarItem 
+      icon={<LogOut size={18} className="text-red-500" />} 
+      label="Logout" 
+      onClick={handleLogout}
+    />
+  </div>
+</aside>
 
       {/* Main */}
       <main className="flex-1 p-8 overflow-y-auto">
@@ -107,12 +149,21 @@ export default function Projects() {
                 </p>
 
                 {project.userRole === "OWNER" && (
-  <button
-    onClick={() => setSelectedProject(project)}
-    className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-400 transition-colors font-medium"
-  >
-    <Users className="w-3.5 h-3.5" /> Add Member
-  </button>
+  <div className="flex items-center gap-4">
+    <button
+      onClick={() => setSelectedProject(project)}
+      className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-400 transition-colors font-medium"
+    >
+      <Users className="w-3.5 h-3.5" /> Add Member
+    </button>
+    
+    <button
+      onClick={() => handleDeleteProject(project.id)}
+      className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-red-400 transition-colors font-medium"
+    >
+      <Trash2 className="w-3.5 h-3.5" /> Delete
+    </button>
+  </div>
 )}
               </motion.div>
             ))}

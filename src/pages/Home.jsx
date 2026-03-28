@@ -6,7 +6,7 @@ import api from "@/lib/axios"; // your predefined axios instance
 export default function Home() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  const [imgError, setImgError] = useState(false);
   useEffect(() => {
     let isMounted = true;
 
