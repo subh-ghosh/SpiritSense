@@ -6,7 +6,7 @@ import api from "@/lib/axios"; // your predefined axios instance
 export default function Home() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  const [imgError, setImgError] = useState(false);
   useEffect(() => {
     let isMounted = true;
 
@@ -52,13 +52,20 @@ export default function Home() {
 
         <div className="flex items-center gap-4">
           {loading ? null : user ? (
-            <>
-              <img
-              referrerPolicy="no-referrer"
-                src={user.profilePhotoUrl}
-                alt="profile"
-                className="w-9 h-9 rounded-full border border-slate-700"
-              />
+          <>
+          {user?.profilePhotoUrl && !imgError ? (
+  <img
+    src={user.profilePhotoUrl}
+    alt="profile"
+    onError={() => setImgError(true)}
+    className="w-9 h-9 rounded-full border border-slate-700 object-cover"
+  />
+) : (
+  <div className="w-9 h-9 rounded-full border border-slate-700 bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+    {user?.username?.charAt(0)?.toUpperCase() || "U"}
+  </div>
+)}
+            
               <button
                 onClick={handleLogout}
                 className="flex items-center gap-2 px-6 py-2 bg-indigo-600 rounded-lg text-sm font-bold hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-600/20"
@@ -86,7 +93,7 @@ export default function Home() {
         </p>
 
         <Link
-          to="/dashboard"
+          to="/projects"
           className="px-10 py-4 bg-white text-slate-950 rounded-full font-bold text-lg hover:bg-slate-200 transition-all"
         >
           Start Building with Intelligence

@@ -13,7 +13,7 @@ import GooglePrefill from "@/pages/auth/GooglePrefill";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
 import VerifyOTP from "@/pages/auth/VerifyOTP";
 import UpdatePassword from "@/pages/auth/UpdatePassword";
-import Dashboard from "@/pages/Dashboard";
+import Projects from "@/pages/Projects";
 
 export default function App() {
   return (
@@ -30,7 +30,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-otp" element={<VerifyOTP />} />
           <Route path="/update-password" element={<UpdatePassword />} />
-          <Route path="/dashboard" element={<Dashboard/>} /> {/* Placeholder for future dashboard route */}
+          <Route path="/projects" element={<Projects />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

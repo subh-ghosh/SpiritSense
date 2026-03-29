@@ -30,12 +30,12 @@ export default function ManualSignup() {
        * 2. Sets 'signupProvider' to "LOCAL" 
        * 3. Sets 'createdAt' as BSON Long [cite: 3049]
        */
-      await api.post("/auth/register", {
+      await api.post("api/auth/register", {
         username: formData.username,
         email: formData.email,
         password: formData.password
       });
-      
+
       toast.success("Account created! Please sign in.");
       navigate("/login");
     } catch (err) {
@@ -50,49 +50,49 @@ export default function ManualSignup() {
       <form onSubmit={handleSignup} className="space-y-4">
         <div className="relative group">
           <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
-          <input 
-            type="text" 
-            placeholder="Username" 
+          <input
+            type="text"
+            placeholder="Username"
             className="w-full bg-slate-800/40 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-4 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all"
-            onChange={e => setFormData({...formData, username: e.target.value})}
-            required 
+            onChange={e => setFormData({ ...formData, username: e.target.value })}
+            required
           />
         </div>
 
         <div className="relative group">
           <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
-          <input 
-            type="email" 
-            placeholder="Email Address" 
+          <input
+            type="email"
+            placeholder="Email Address"
             className="w-full bg-slate-800/40 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-4 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all"
-            onChange={e => setFormData({...formData, email: e.target.value})}
-            required 
+            onChange={e => setFormData({ ...formData, email: e.target.value })}
+            required
           />
         </div>
 
         <div className="relative group">
           <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
-          <input 
-            type="password" 
-            placeholder="Secure Password" 
+          <input
+            type="password"
+            placeholder="Secure Password"
             className="w-full bg-slate-800/40 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-4 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all"
-            onChange={e => setFormData({...formData, password: e.target.value})}
-            required 
+            onChange={e => setFormData({ ...formData, password: e.target.value })}
+            required
           />
         </div>
 
         <div className="relative group">
           <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
-          <input 
-            type="password" 
-            placeholder="Confirm Password" 
+          <input
+            type="password"
+            placeholder="Confirm Password"
             className="w-full bg-slate-800/40 border border-slate-700/50 rounded-2xl py-3.5 pl-12 pr-4 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all"
-            onChange={e => setFormData({...formData, confirmPassword: e.target.value})}
-            required 
+            onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })}
+            required
           />
         </div>
 
-        <button 
+        <button
           disabled={isSubmitting}
           className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-600/20 flex justify-center items-center gap-2 mt-2"
         >
