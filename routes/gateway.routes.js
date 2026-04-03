@@ -64,4 +64,17 @@ router.use('/projects', async (req, res) => {
     }
 });
 
+
+router.use('/internal', (req, res) => {
+    
+    // Optional: Log the attempt to monitor for malicious scanning
+    console.warn(`[SECURITY WARN] Blocked external access attempt to ${req.originalUrl} from IP: ${req.ip}`);
+    
+    // Drop the request immediately with a 403 Forbidden
+    return res.status(403).json({ 
+        status: "error", 
+        message: "Access Denied: Internal Service Endpoint" 
+    });
+});
+
 module.exports = router;

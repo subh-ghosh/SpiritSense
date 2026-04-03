@@ -9,14 +9,17 @@ services:
 
   # ---------------- AUTH ----------------
   auth:
-    image: sankethasher/springsense-authservice:v1
+    image: sankethasher/springsense-authservice:v2
     container_name: authservice
     ports:
       - "8080:8080"
     env_file:
       - .env
     depends_on:
-      - redis
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   # ---------------- KAFKA ----------------
   kafka:
@@ -44,7 +47,7 @@ services:
 
   # ---------------- PROJECT SERVICE ----------------
   project-service:
-    image: ishhu/project-service:v1
+    image: ishhu/project-service:v2
     container_name: project-service
     ports:
       - "8082:8082"
