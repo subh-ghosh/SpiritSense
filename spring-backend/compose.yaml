@@ -47,7 +47,7 @@ services:
 
   # ---------------- PROJECT SERVICE ----------------
   project-service:
-    image: ishhu/project-service:v2
+    image: ishhu/project-service:v3
     container_name: project-service
     ports:
       - "8082:8082"

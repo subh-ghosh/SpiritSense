@@ -3,6 +3,13 @@ const router = express.Router();
 const axios = require('axios');
 const { handleGoogleCallback, logout } = require('../controller/auth.controller');
 require('dotenv').config();
+router.use((req, res, next) => {
+    if (req.originalUrl.includes('/internal/')) {
+        console.warn(`[SECURITY] Blocked external internal access attempt: ${req.originalUrl}`);
+        return res.status(403).json({ error: "Access Denied: Internal Endpoints are protected." });
+    }
+    next();
+});
 
 router.get('/auth/google/callback', handleGoogleCallback);
 router.post('/auth/logout', logout);
@@ -64,17 +71,31 @@ router.use('/projects', async (req, res) => {
     }
 });
 
+router.use('/tasks', async (req, res) => {
+    try {
+        const targetUrl = `${process.env.PROJECT_SERVICE_URL}${req.originalUrl}`;
+        console.log("Calling Spring at:", targetUrl);
+        console.log("PROJECT_SERVICE_URL env:", process.env.PROJECT_SERVICE_URL);
+        // console.log(req.body);
+        
 
-router.use('/internal', (req, res) => {
-    
-    // Optional: Log the attempt to monitor for malicious scanning
-    console.warn(`[SECURITY WARN] Blocked external access attempt to ${req.originalUrl} from IP: ${req.ip}`);
-    
-    // Drop the request immediately with a 403 Forbidden
-    return res.status(403).json({ 
-        status: "error", 
-        message: "Access Denied: Internal Service Endpoint" 
-    });
+        const response = await axios({
+            method: req.method,
+            url: targetUrl,
+            data: req.body,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Id': req.headers['x-user-id'] // extracted by  middleware
+            }
+        });
+
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        console.error("Project Gateway Error:", error.message);
+        res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
+    }
 });
+
+
 
 module.exports = router;
