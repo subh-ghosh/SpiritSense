@@ -1,34 +1,38 @@
 import React from "react";
+import { ArrowLeft, MessageSquare, Users, LayoutDashboard } from "lucide-react";
 
-const Sidebar = ({ activeTab, setActiveTab }) => {
+const Sidebar = ({ activeTab, setActiveTab, sprint, onBack }) => {
   return (
-    <div className="w-64 bg-[#111422] border-r border-gray-800 p-4">
-      <h2 className="text-xl font-bold mb-6">Project</h2>
+    <div className="w-64 bg-slate-950/80 backdrop-blur-xl border-r border-slate-800/60 p-6 flex flex-col gap-6">
+      
+      {/* Back Button */}
+      <button onClick={onBack} className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-semibold">
+        <ArrowLeft className="w-4 h-4" /> All Sprints
+      </button>
+      
+      {/* Context Header */}
+      <div className="pb-4 border-b border-slate-800/60">
+        <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider mb-2 inline-block ${sprint.status === 'ACTIVE' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}`}>
+            {sprint.status}
+        </span>
+        <h2 className="text-xl font-bold text-white tracking-tight">Sprint {sprint.id.split('_')[1].substring(0,6)}</h2>
+      </div>
 
-      <div className="space-y-3">
-        <button onClick={() => setActiveTab("chat")}
-          className={`w-full text-left px-4 py-2 rounded ${
-            activeTab === "chat" ? "bg-purple-600" : "hover:bg-gray-800"
-          }`}>
-          Chatroom
-        </button>
-
-        <button onClick={() => setActiveTab("members")}
-          className={`w-full text-left px-4 py-2 rounded ${
-            activeTab === "members" ? "bg-purple-600" : "hover:bg-gray-800"
-          }`}>
-          Members
-        </button>
-
-        <button onClick={() => setActiveTab("dashboard")}
-          className={`w-full text-left px-4 py-2 rounded ${
-            activeTab === "dashboard" ? "bg-purple-600" : "hover:bg-gray-800"
-          }`}>
-          Dashboard
-        </button>
+      <div className="space-y-2 mt-2 flex-1">
+        <SidebarBtn icon={<Users size={18}/>} label="Members & Tasks" active={activeTab === "members"} onClick={() => setActiveTab("members")} />
+        <SidebarBtn icon={<MessageSquare size={18}/>} label="Chatroom" active={activeTab === "chat"} onClick={() => setActiveTab("chat")} />
+        <SidebarBtn icon={<LayoutDashboard size={18}/>} label="Dashboard" active={activeTab === "dashboard"} onClick={() => setActiveTab("dashboard")} />
       </div>
     </div>
   );
 };
 
+// Helper Component for Buttons
+function SidebarBtn({ icon, label, active, onClick }) {
+    return (
+        <button onClick={onClick} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-semibold text-sm ${active ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" : "text-slate-400 hover:bg-slate-800/50 hover:text-white"}`}>
+            {icon} {label}
+        </button>
+    )
+}
 export default Sidebar;
