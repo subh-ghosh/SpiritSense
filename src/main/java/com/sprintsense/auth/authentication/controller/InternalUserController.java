@@ -18,7 +18,7 @@ public class InternalUserController {
     @Autowired
     private UserRepository userRepository;
 
-    @Value("${sprintsense.internal.secret:sprintsense-super-secret-key-2026}")
+    @Value("${sprintsense.internal.secret}")
     private String internalSecret;
 
     // The gatekeeper method for S2S calls
