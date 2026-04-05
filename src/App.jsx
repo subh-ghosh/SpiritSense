@@ -5,6 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { AuthProvider } from "@/context/AuthContext";
 
+import ProjectPage from "@/pages/ProjectPage";
 import Home from "@/pages/Home";
 import Login from "@/pages/auth/Login";
 import SignUp from "@/pages/auth/SignUp";
@@ -19,7 +20,12 @@ export default function App() {
   return (
     <AuthProvider>
       <Router>
-        <ToastContainer theme="dark" position="bottom-right" />
+        {/* ToastContainer configured to match SprintSense dark theme */}
+        <ToastContainer 
+          theme="dark" 
+          position="bottom-right" 
+          toastStyle={{ backgroundColor: "#111422", border: "1px solid #1f2937", color: "#fff" }}
+        />
 
         <Routes>
           <Route path="/" element={<Home />} />
@@ -31,6 +37,7 @@ export default function App() {
           <Route path="/verify-otp" element={<VerifyOTP />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:projectId" element={<ProjectPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -38,3 +45,6 @@ export default function App() {
     </AuthProvider>
   );
 }
+
+
+

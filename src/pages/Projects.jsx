@@ -238,14 +238,18 @@ export default function Projects() {
 
 // ── Project Card ──────────────────────────────────────────────────────────────
 function ProjectCard({ project, index, onAddMember, onDelete }) {
+  const navigate = useNavigate(); // Add this line
   const isOwner = project.userRole === "OWNER";
 
   return (
     <motion.div
+      // Logic: Navigate to tasks on click
+     onClick={() => navigate(`/projects/${project.id}`)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06 }}
-      className="group relative bg-slate-900/50 border border-slate-800/80 rounded-2xl p-5 hover:border-indigo-500/30 hover:bg-slate-900/80 transition-all duration-300 backdrop-blur-md flex flex-col gap-4"
+      // Added cursor-pointer to the className
+      className="group cursor-pointer relative bg-slate-900/50 border border-slate-800/80 rounded-2xl p-5 hover:border-indigo-500/30 hover:bg-slate-900/80 transition-all duration-300 backdrop-blur-md flex flex-col gap-4"
     >
       {/* Top row */}
       <div className="flex items-start justify-between">
@@ -274,13 +278,19 @@ function ProjectCard({ project, index, onAddMember, onDelete }) {
       {isOwner && (
         <div className="flex items-center gap-1 pt-3 border-t border-slate-800/60">
           <button
-            onClick={onAddMember}
+            onClick={(e) => { 
+              e.stopPropagation(); // Prevents navigating to tasks when clicking button
+              onAddMember(); 
+            }}
             className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 px-3 py-1.5 rounded-lg transition-all font-medium"
           >
             <Users className="w-3.5 h-3.5" /> Add Member
           </button>
           <button
-            onClick={onDelete}
+            onClick={(e) => { 
+              e.stopPropagation(); // Prevents navigating to tasks when clicking button
+              onDelete(); 
+            }}
             className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-red-400 hover:bg-red-500/10 px-3 py-1.5 rounded-lg transition-all font-medium ml-auto"
           >
             <Trash2 className="w-3.5 h-3.5" /> Delete
