@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, FolderOpen, Plus, Clock, Users, ArrowLeft, LogOut, AlertTriangle, X, Trash2 } from "lucide-react";
+import { Activity, FolderOpen, Plus, Clock, Users, ArrowLeft, LogOut, AlertTriangle, Trash2, Archive, ArchiveRestore } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "@/lib/axios";
 import { toast } from "react-toastify";
@@ -27,7 +27,6 @@ function ConfirmModal({ title, message, confirmLabel = "Confirm", danger = false
           onClick={(e) => e.stopPropagation()}
           className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-7 shadow-2xl"
         >
-          {/* Icon */}
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${danger ? "bg-red-500/10 border border-red-500/20" : "bg-indigo-500/10 border border-indigo-500/20"}`}>
             <AlertTriangle className={`w-5 h-5 ${danger ? "text-red-400" : "text-indigo-400"}`} />
           </div>
@@ -62,12 +61,15 @@ function ConfirmModal({ title, message, confirmLabel = "Confirm", danger = false
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function Projects() {
   const navigate = useNavigate();
-  const [projects, setProjects]               = useState([]);
-  const [loading, setLoading]                 = useState(true);
-  const [showCreate, setShowCreate]           = useState(false);
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [logoutConfirm, setLogoutConfirm]     = useState(false);
-  const [deleteConfirm, setDeleteConfirm]     = useState(null); // holds project to delete
+  const [projects, setProjects]                 = useState([]);
+  const [loading, setLoading]                   = useState(true);
+  const [viewMode, setViewMode]                 = useState("active"); // "active" or "archived"
+  const [showCreate, setShowCreate]             = useState(false);
+  const [selectedProject, setSelectedProject]   = useState(null);
+  const [logoutConfirm, setLogoutConfirm]       = useState(false);
+  const [deleteConfirm, setDeleteConfirm]       = useState(null);
+  const [archiveConfirm, setArchiveConfirm]     = useState(null); 
+  const [unarchiveConfirm, setUnarchiveConfirm] = useState(null); // <-- Added unarchive state
   const { user, logout } = useAuth();
 
   const fetchProjects = async () => {
@@ -103,9 +105,47 @@ export default function Projects() {
     }
   };
 
+  const handleArchiveProject = async () => {
+    if (!archiveConfirm) return;
+    try {
+      await api.put(`/api/projects/${archiveConfirm.id}/archive`, {}, {
+        headers: { 'x-user-id': user.userId }
+      });
+      // Update the project's state instead of deleting it from the array
+      setProjects((prev) => prev.map((p) => p.id === archiveConfirm.id ? { ...p, archived: true, isArchived: true } : p));
+      toast.success("Project archived successfully");
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Failed to archive project");
+    } finally {
+      setArchiveConfirm(null);
+    }
+  };
+
+  const handleUnarchiveProject = async () => {
+    if (!unarchiveConfirm) return;
+    try {
+      await api.put(`/api/projects/${unarchiveConfirm.id}/unarchive`, {}, {
+        headers: { 'x-user-id': user.userId }
+      });
+      // Update the project's state back to active
+      setProjects((prev) => prev.map((p) => p.id === unarchiveConfirm.id ? { ...p, archived: false, isArchived: false } : p));
+      toast.success("Project unarchived successfully");
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Failed to unarchive project");
+    } finally {
+      setUnarchiveConfirm(null);
+    }
+  };
+
   useEffect(() => {
     if (user?.userId) fetchProjects();
   }, [user]);
+
+  // Safely check both Jackson serialization possibilities
+  const activeProjects = projects.filter(p => !p.archived && !p.isArchived);
+  const archivedProjects = projects.filter(p => p.archived || p.isArchived);
+  
+  const displayedProjects = viewMode === "active" ? activeProjects : archivedProjects;
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 flex">
@@ -142,17 +182,36 @@ export default function Projects() {
       <main className="flex-1 p-8 overflow-y-auto">
 
         {/* Header */}
-        <header className="flex justify-between items-center mb-10">
+        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10">
           <div>
             <h1 className="text-3xl font-bold text-white tracking-tight">Projects</h1>
             <p className="text-slate-400 text-sm mt-1">Manage your workspaces and teams</p>
           </div>
-          <button
-            onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-600/20"
-          >
-            <Plus className="w-4 h-4" /> New Project
-          </button>
+          
+          <div className="flex items-center gap-4">
+            {/* Toggle Active / Archived */}
+            <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1">
+              <button 
+                onClick={() => setViewMode("active")}
+                className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${viewMode === "active" ? "bg-slate-800 text-white shadow-sm" : "text-slate-500 hover:text-slate-300"}`}
+              >
+                Active ({activeProjects.length})
+              </button>
+              <button 
+                onClick={() => setViewMode("archived")}
+                className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${viewMode === "archived" ? "bg-slate-800 text-white shadow-sm" : "text-slate-500 hover:text-slate-300"}`}
+              >
+                Archived ({archivedProjects.length})
+              </button>
+            </div>
+
+            <button
+              onClick={() => setShowCreate(true)}
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-600/20"
+            >
+              <Plus className="w-4 h-4" /> New Project
+            </button>
+          </div>
         </header>
 
         {/* Content */}
@@ -160,32 +219,40 @@ export default function Projects() {
           <div className="flex items-center justify-center py-32">
             <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
           </div>
-        ) : projects.length === 0 ? (
+        ) : displayedProjects.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-24 border-2 border-dashed border-slate-800 rounded-3xl"
           >
             <div className="w-16 h-16 bg-slate-800/60 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <FolderOpen className="w-8 h-8 text-slate-600" />
+              {viewMode === "active" ? <FolderOpen className="w-8 h-8 text-slate-600" /> : <Archive className="w-8 h-8 text-slate-600" />}
             </div>
-            <p className="text-slate-500 font-medium mb-1">No projects yet.</p>
-            <p className="text-slate-600 text-sm mb-5">Create your first project to get started</p>
-            <button
-              onClick={() => setShowCreate(true)}
-              className="text-indigo-400 hover:text-indigo-300 text-sm font-bold transition-colors"
-            >
-              + Create your first project
-            </button>
+            <p className="text-slate-500 font-medium mb-1">
+              {viewMode === "active" ? "No active projects." : "No archived projects."}
+            </p>
+            {viewMode === "active" && (
+              <>
+                <p className="text-slate-600 text-sm mb-5">Create your first project to get started</p>
+                <button
+                  onClick={() => setShowCreate(true)}
+                  className="text-indigo-400 hover:text-indigo-300 text-sm font-bold transition-colors"
+                >
+                  + Create your first project
+                </button>
+              </>
+            )}
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {projects.map((project, i) => (
+            {displayedProjects.map((project, i) => (
               <ProjectCard
                 key={project.id}
                 project={project}
                 index={i}
                 onAddMember={() => setSelectedProject(project)}
+                onArchive={() => setArchiveConfirm(project)} 
+                onUnarchive={() => setUnarchiveConfirm(project)} // Pass unarchive
                 onDelete={() => setDeleteConfirm(project)}
               />
             ))}
@@ -200,6 +267,7 @@ export default function Projects() {
           onCreated={(newProject) => {
             setProjects((prev) => [newProject, ...prev]);
             setShowCreate(false);
+            setViewMode("active"); // Jump to active tab if they create a new one
           }}
         />
       )}
@@ -222,6 +290,26 @@ export default function Projects() {
         />
       )}
 
+      {archiveConfirm && (
+        <ConfirmModal
+          title="Archive project?"
+          message={`"${archiveConfirm.name}" will be archived and hidden from the dashboard. You can restore it later if needed.`}
+          confirmLabel="Archive"
+          onConfirm={handleArchiveProject}
+          onCancel={() => setArchiveConfirm(null)}
+        />
+      )}
+
+      {unarchiveConfirm && (
+        <ConfirmModal
+          title="Unarchive project?"
+          message={`"${unarchiveConfirm.name}" will be restored to your active projects list.`}
+          confirmLabel="Restore"
+          onConfirm={handleUnarchiveProject}
+          onCancel={() => setUnarchiveConfirm(null)}
+        />
+      )}
+
       {deleteConfirm && (
         <ConfirmModal
           title="Delete project?"
@@ -237,24 +325,26 @@ export default function Projects() {
 }
 
 // ── Project Card ──────────────────────────────────────────────────────────────
-function ProjectCard({ project, index, onAddMember, onDelete }) {
-  const navigate = useNavigate(); // Add this line
+function ProjectCard({ project, index, onAddMember, onArchive, onUnarchive, onDelete }) {
+  const navigate = useNavigate();
   const isOwner = project.userRole === "OWNER";
+  const isArchived = project.archived || project.isArchived;
 
   return (
     <motion.div
-      // Logic: Navigate to tasks on click
-     onClick={() => navigate(`/projects/${project.id}`)}
+      onClick={() => navigate(`/projects/${project.id}`)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06 }}
-      // Added cursor-pointer to the className
-      className="group cursor-pointer relative bg-slate-900/50 border border-slate-800/80 rounded-2xl p-5 hover:border-indigo-500/30 hover:bg-slate-900/80 transition-all duration-300 backdrop-blur-md flex flex-col gap-4"
+      className={`group cursor-pointer relative border rounded-2xl p-5 transition-all duration-300 backdrop-blur-md flex flex-col gap-4 
+        ${isArchived 
+          ? "bg-slate-900/30 border-slate-800/40 hover:bg-slate-900/60 opacity-80" 
+          : "bg-slate-900/50 border-slate-800/80 hover:border-indigo-500/30 hover:bg-slate-900/80"}`}
     >
       {/* Top row */}
       <div className="flex items-start justify-between">
-        <div className="p-2.5 bg-indigo-600/15 rounded-xl border border-indigo-500/20 group-hover:bg-indigo-600/25 transition-colors">
-          <FolderOpen className="w-4 h-4 text-indigo-400" />
+        <div className={`p-2.5 rounded-xl border transition-colors ${isArchived ? 'bg-slate-800/30 border-slate-700/30' : 'bg-indigo-600/15 border-indigo-500/20 group-hover:bg-indigo-600/25'}`}>
+          <FolderOpen className={`w-4 h-4 ${isArchived ? 'text-slate-500' : 'text-indigo-400'}`} />
         </div>
         <span className={`text-xs px-2.5 py-1 rounded-lg font-semibold tracking-wide ${
           isOwner
@@ -267,7 +357,10 @@ function ProjectCard({ project, index, onAddMember, onDelete }) {
 
       {/* Name + date */}
       <div className="flex-1">
-        <h3 className="text-white font-bold text-base leading-tight mb-1.5">{project.name}</h3>
+        <h3 className={`font-bold text-base leading-tight mb-1.5 ${isArchived ? 'text-slate-400' : 'text-white'}`}>
+          {project.name}
+          {isArchived && <span className="ml-2 text-xs font-normal px-2 py-0.5 bg-slate-800 text-slate-500 rounded-md border border-slate-700">Archived</span>}
+        </h3>
         <p className="text-slate-500 text-xs flex items-center gap-1.5">
           <Clock className="w-3 h-3" />
           {new Date(project.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
@@ -277,21 +370,40 @@ function ProjectCard({ project, index, onAddMember, onDelete }) {
       {/* Actions — only for owners */}
       {isOwner && (
         <div className="flex items-center gap-1 pt-3 border-t border-slate-800/60">
+          
+          {/* Active Actions */}
+          {!isArchived && (
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); onAddMember(); }}
+                className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 px-2 py-1.5 rounded-lg transition-all font-medium"
+              >
+                <Users className="w-3.5 h-3.5" /> Add
+              </button>
+              
+              <button
+                onClick={(e) => { e.stopPropagation(); onArchive(); }}
+                className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 px-2 py-1.5 rounded-lg transition-all font-medium"
+              >
+                <Archive className="w-3.5 h-3.5" /> Archive
+              </button>
+            </>
+          )}
+
+          {/* Archived Actions */}
+          {isArchived && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onUnarchive(); }}
+              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 px-2 py-1.5 rounded-lg transition-all font-medium"
+            >
+              <ArchiveRestore className="w-3.5 h-3.5" /> Restore
+            </button>
+          )}
+
+          {/* Delete (Available in both states) */}
           <button
-            onClick={(e) => { 
-              e.stopPropagation(); // Prevents navigating to tasks when clicking button
-              onAddMember(); 
-            }}
-            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 px-3 py-1.5 rounded-lg transition-all font-medium"
-          >
-            <Users className="w-3.5 h-3.5" /> Add Member
-          </button>
-          <button
-            onClick={(e) => { 
-              e.stopPropagation(); // Prevents navigating to tasks when clicking button
-              onDelete(); 
-            }}
-            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-red-400 hover:bg-red-500/10 px-3 py-1.5 rounded-lg transition-all font-medium ml-auto"
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
+            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-red-400 hover:bg-red-500/10 px-2 py-1.5 rounded-lg transition-all font-medium ml-auto"
           >
             <Trash2 className="w-3.5 h-3.5" /> Delete
           </button>
