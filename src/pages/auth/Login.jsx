@@ -4,29 +4,28 @@ import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { toast } from "react-toastify";
-import { Mail, Lock, Loader2, ArrowRight } from "lucide-react";
+import { Mail, Lock, Loader2, ArrowRight, Shield } from "lucide-react";
 
 export default function Login() {
   const [creds, setCreds] = useState({ email: "", password: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
- const { login } = useAuth();
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-const handleLogin = async (e) => {
-  e.preventDefault();
-  setIsSubmitting(true);
-
-  try {
-    await login(creds.email, creds.password);
-    toast.success("Welcome to the Observatory");
-    navigate("/");
-  } catch (err) {
-    toast.error("Invalid credentials");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+    try {
+      await login(creds.email, creds.password);
+      toast.success("Welcome to the Observatory");
+      navigate("/");
+    } catch (err) {
+      toast.error("Invalid credentials");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <AuthLayout title="Sign In" subtitle="Continue to your project observatory">
@@ -75,6 +74,11 @@ const handleLogin = async (e) => {
               Create Account
             </Link>
           </p>
+          
+          {/* Admin Login Button */}
+          <Link to="/admin/login" className="mt-4 py-3 border border-slate-700/50 hover:bg-slate-800/50 text-slate-400 hover:text-indigo-400 font-semibold rounded-xl transition-all flex justify-center items-center gap-2 text-sm">
+            <Shield className="w-4 h-4" /> Go to Admin Portal
+          </Link>
         </div>
       </form>
     </AuthLayout>

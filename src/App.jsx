@@ -5,6 +5,8 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { AuthProvider } from "@/context/AuthContext";
 
+import AdminLogin from "@/pages/admin/AdminLogin";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
 import ProjectPage from "@/pages/ProjectPage";
 import Home from "@/pages/Home";
 import Login from "@/pages/auth/Login";
@@ -38,7 +40,9 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:projectId" element={<ProjectPage />} />
-
+          <Route path="/login" element={<Login />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>

@@ -57,6 +57,7 @@ export default function Home() {
   <img
     src={user.profilePhotoUrl}
     alt="profile"
+    referrerPolicy="no-referrer"
     onError={() => setImgError(true)}
     className="w-9 h-9 rounded-full border border-slate-700 object-cover"
   />
