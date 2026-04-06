@@ -95,7 +95,29 @@ router.use('/tasks', async (req, res) => {
         res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
     }
 });
+router.use('/admin', async (req, res) => {
+    try {
+        // Load base URL from environment
+        const targetUrl = `${process.env.ADMIN_SERVICE_URL}${req.originalUrl}`;
+        console.log("Calling Admin Service at:", targetUrl);
+        console.log("ADMIN_SERVICE_URL env:", process.env.ADMIN_SERVICE_URL);
+        
+        const response = await axios({
+            method: req.method,
+            url: targetUrl,
+            data: req.body,
+            headers: {
+                'Content-Type': 'application/json'
+                // No X-User-Id header required for admin routes
+            }
+        });
 
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        console.error("Admin Gateway Error:", error.message);
+        res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
+    }
+});
 
 
 module.exports = router;
