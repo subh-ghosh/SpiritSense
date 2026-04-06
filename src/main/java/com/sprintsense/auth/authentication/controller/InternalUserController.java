@@ -44,4 +44,48 @@ public class InternalUserController {
         }
         return ResponseEntity.ok(user);
     }
+
+    // Update (Edit) a specific user
+    @PutMapping("/{userId}")
+    public ResponseEntity<User> updateUser(
+            @PathVariable String userId, 
+            @RequestBody User updatedUserData, 
+            HttpServletRequest request) {
+            
+        if (!isAuthorized(request)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+        User existingUser = userRepository.findByUserId(userId);
+        if (existingUser == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        // Update fields only if they are provided in the request body
+        if (updatedUserData.getUsername() != null) {
+            existingUser.setUsername(updatedUserData.getUsername());
+        }
+        if (updatedUserData.getEmail() != null) {
+            existingUser.setEmail(updatedUserData.getEmail());
+        }
+        if (updatedUserData.getProfilePhotoUrl() != null) {
+            existingUser.setProfilePhotoUrl(updatedUserData.getProfilePhotoUrl());
+        }
+        
+        // Save and return the updated user
+        User savedUser = userRepository.save(existingUser);
+        return ResponseEntity.ok(savedUser);
+    }
+
+    // Delete a specific user
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> deleteUser(@PathVariable String userId, HttpServletRequest request) {
+        if (!isAuthorized(request)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+        User existingUser = userRepository.findByUserId(userId);
+        if (existingUser == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        userRepository.delete(existingUser);
+        return ResponseEntity.noContent().build(); // 204 No Content is standard for successful deletion
+    }
 }
