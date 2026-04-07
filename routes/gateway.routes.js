@@ -73,9 +73,9 @@ router.use('/projects', async (req, res) => {
 
 router.use('/tasks', async (req, res) => {
     try {
-        const targetUrl = `${process.env.PROJECT_SERVICE_URL}${req.originalUrl}`;
+        const targetUrl = `${process.env.WORK_SERVICE_URL}${req.originalUrl}`;
         console.log("Calling Spring at:", targetUrl);
-        console.log("PROJECT_SERVICE_URL env:", process.env.PROJECT_SERVICE_URL);
+        console.log("TASK_SERVICE_URL env:", process.env.TASK_SERVICE_URL);
         // console.log(req.body);
         
 
@@ -91,10 +91,11 @@ router.use('/tasks', async (req, res) => {
 
         res.status(response.status).json(response.data);
     } catch (error) {
-        console.error("Project Gateway Error:", error.message);
+        console.error("WORK Gateway Error:", error.message);
         res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
     }
 });
+
 router.use('/admin', async (req, res) => {
     try {
         // Load base URL from environment
