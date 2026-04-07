@@ -64,9 +64,30 @@ services:
         condition: service_started
 
 
+#-----------------TASK SERVICE------------------
+  task-service:
+    image: dishikajain/task-service:v1
+    container_name: task-service
+    ports:
+      - "8087:8087"
+    env_file:
+      - .env
+    environment:
+      PORT: 8087
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      project-service:
+        condition: service_started
+
+
+
+
 # ---------------- ADMIN SERVICE ----------------
   admin-service:
-    image: parthkn/admin-service:v1
+    image: sankethasher/admin-service:v1
     container_name: admin-service
     ports:
       - "8085:8085"
@@ -82,4 +103,6 @@ services:
       auth:
         condition: service_started
       project-service:
+        condition: service_started
+      task-service:
         condition: service_started

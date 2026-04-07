@@ -75,7 +75,7 @@ router.use('/tasks', async (req, res) => {
     try {
         const targetUrl = `${process.env.WORK_SERVICE_URL}${req.originalUrl}`;
         console.log("Calling Spring at:", targetUrl);
-        console.log("TASK_SERVICE_URL env:", process.env.TASK_SERVICE_URL);
+        console.log("WORK_SERVICE_URL env:", process.env.WORK_SERVICE_URL);
         // console.log(req.body);
         
 
