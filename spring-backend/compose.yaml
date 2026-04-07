@@ -62,3 +62,24 @@ services:
         condition: service_started
       auth:
         condition: service_started
+
+
+# ---------------- ADMIN SERVICE ----------------
+  admin-service:
+    image: parthkn/admin-service:v1
+    container_name: admin-service
+    ports:
+      - "8085:8085"
+    env_file:
+      - .env
+    environment:
+      PORT: 8085
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      auth:
+        condition: service_started
+      project-service:
+        condition: service_started
