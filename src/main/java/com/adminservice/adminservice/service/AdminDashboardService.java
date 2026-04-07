@@ -33,6 +33,9 @@ public class AdminDashboardService {
     @Value("${service.url.auth:http://localhost:8080}")
     private String authServiceUrl;
 
+    @Value("${service.url.task:http://localhost:8087}")
+    private String taskServiceUrl;
+
     // Helper method to create the authorized headers
     private HttpEntity<String> getInternalHttpEntity() {
         HttpHeaders headers = new HttpHeaders();
@@ -158,7 +161,7 @@ public class AdminDashboardService {
     @Cacheable(value = "admin_sprint_tasks", key = "#sprintId")
     public List<TaskDto> fetchSprintTasks(String projectId, String sprintId) {
         log.info("Fetching tasks for sprint {} from Project Service", sprintId);
-        String url = projectServiceUrl + "/api/internal/projects/" + projectId + "/sprints/" + sprintId + "/tasks";
+        String url = taskServiceUrl + "/api/internal/tasks/project" + projectId + "/sprint/" + sprintId + "/tasks";
         try {
             ResponseEntity<TaskDto[]> response = restTemplate.exchange(
                     url, HttpMethod.GET, getInternalHttpEntity(), TaskDto[].class
