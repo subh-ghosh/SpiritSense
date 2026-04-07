@@ -10,7 +10,7 @@ services:
   # ---------------- KAFKA ----------------
   kafka:
     image: apache/kafka:3.7.0
-    container_name: project-service-kafka-local
+    container_name: admin-service-kafka-local
     ports:
       - "9098:9098"
     environment:
