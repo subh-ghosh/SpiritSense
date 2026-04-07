@@ -14,12 +14,16 @@ export default function MyTasks({ projectId, sprint }) {
       try {
         // Adjust this endpoint based on your actual Task Service API
         // This assumes an endpoint that gets tasks for a sprint
-        const res = await api.get(`/api/projects/${projectId}/sprints/${sprint.id}/tasks`, {
-          headers: { "X-User-Id": user?.userId }
-        });
-        
+            const res = await api.get(
+              `/api/tasks/project/${projectId}/sprint/${sprint.id}`,
+              {
+                headers: { "X-User-Id": user?.userId }
+              }
+            );
         // Filter tasks so the member only sees their own
-        const myAssignedTasks = res.data.filter(task => task.assigneeId === user.userId);
+        const myAssignedTasks = res.data.filter(
+  task => task.ownerId === user.userId
+);
         setTasks(myAssignedTasks);
       } catch (err) {
         console.error("Failed to fetch tasks", err);
@@ -77,9 +81,9 @@ export default function MyTasks({ projectId, sprint }) {
                     "bg-slate-800 text-slate-300 border-slate-700"
                   }`}
                 >
-                  <option value="TODO">To Do</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="COMPLETED">Completed</option>
+                 <option value="ACTIVE">In Progress</option>
+                <option value="DONE">Completed</option>
+                <option value="WAITING">Blocked</option>
                 </select>
               </div>
             </div>
