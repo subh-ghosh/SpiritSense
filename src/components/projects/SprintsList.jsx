@@ -6,7 +6,7 @@ import api from "@/lib/axios";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/AuthContext";
 
-export default function SprintsList({ projectId, onSelectSprint }) {
+export default function SprintsList({ projectId, onSelectSprint, userRole }) {
     const navigate = useNavigate();
     const { user } = useAuth();
     const [sprints, setSprints] = useState([]);
@@ -18,7 +18,14 @@ export default function SprintsList({ projectId, onSelectSprint }) {
             const res = await api.get(`/api/projects/${projectId}/sprints`, {
                 headers: { "X-User-Id": user?.userId }
             });
-            setSprints(res.data);
+            
+            // 🚀 MAGIC HAPPENS HERE: Assign sequential numbers based on order!
+            const sequencedSprints = res.data.map((sprint, index) => ({
+                ...sprint,
+                sprintNumber: index + 1
+            }));
+            
+            setSprints(sequencedSprints);
         } catch (err) {
             toast.error("Failed to load sprints");
         } finally {
@@ -36,7 +43,14 @@ export default function SprintsList({ projectId, onSelectSprint }) {
             const res = await api.post(`/api/projects/${projectId}/sprints`, {}, {
                 headers: { "X-User-Id": user?.userId }
             });
-            setSprints([...sprints, res.data]);
+            
+            // 🚀 Attach the NEXT number to the newly created sprint
+            const newSprint = {
+                ...res.data,
+                sprintNumber: sprints.length + 1
+            };
+            
+            setSprints([...sprints, newSprint]);
             toast.success("New sprint planned!");
         } catch (err) {
             toast.error(err.response?.data?.error || "Failed to plan sprint");
@@ -45,18 +59,13 @@ export default function SprintsList({ projectId, onSelectSprint }) {
         }
     };
 
-    // ── The Sprint Transition Logic ───────────────────────────────────────────
     const handleStartSprint = async (sprintId, e) => {
-        e.stopPropagation(); // Prevent clicking the background card
+        e.stopPropagation(); 
         try {
-            // Hit the new PUT endpoint we created
             await api.put(`/api/projects/${projectId}/sprints/${sprintId}/start`, {}, {
                 headers: { "X-User-Id": user?.userId }
             });
             toast.success("Sprint Started!");
-            
-            // Re-fetch to pull the new statuses (The old active becomes COMPLETED, new becomes ACTIVE)
-            // Framer motion will automatically animate the transition!
             fetchSprints(); 
         } catch (err) {
             toast.error(err.response?.data?.error || "Failed to start sprint");
@@ -78,10 +87,13 @@ export default function SprintsList({ projectId, onSelectSprint }) {
                 <h1 className="text-3xl font-bold text-white tracking-tight">Project Sprints</h1>
                 <p className="text-slate-400 text-sm mt-1">Manage your active workload and backlog</p>
               </div>
-              <button onClick={handleCreateSprint} disabled={isCreating} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-600/20">
-                {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                Plan New Sprint
-              </button>
+              
+              {userRole === "OWNER" && (
+                <button onClick={handleCreateSprint} disabled={isCreating} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-600/20">
+                  {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  Plan New Sprint
+                </button>
+              )}
             </header>
 
             {/* ── ACTIVE SPRINT SECTION ── */}
@@ -91,7 +103,7 @@ export default function SprintsList({ projectId, onSelectSprint }) {
                     {activeSprint ? (
                         <motion.div 
                             key={`active-${activeSprint.id}`}
-                            layoutId={`sprint-${activeSprint.id}`} // Magic animation link
+                            layoutId={`sprint-${activeSprint.id}`}
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
@@ -101,7 +113,8 @@ export default function SprintsList({ projectId, onSelectSprint }) {
                         >
                             <div className="flex justify-between items-center">
                                 <div>
-                                    <h3 className="text-lg font-bold text-white">Sprint {activeSprint.id.split('_')[1].substring(0,6)}</h3>
+                                    {/* 🚀 Changed to sprintNumber */}
+                                    <h3 className="text-lg font-bold text-white">Sprint {activeSprint.sprintNumber}</h3>
                                     <p className="text-slate-400 text-sm mt-1 flex items-center gap-2">
                                         <Calendar className="w-4 h-4"/> Ends: {new Date(activeSprint.endTime).toLocaleDateString()}
                                     </p>
@@ -114,7 +127,7 @@ export default function SprintsList({ projectId, onSelectSprint }) {
                             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                             className="bg-slate-900/30 border border-slate-800 rounded-2xl p-6 text-slate-500 italic"
                         >
-                            No active sprint running. Start one from your backlog below.
+                            No active sprint running.
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -127,7 +140,7 @@ export default function SprintsList({ projectId, onSelectSprint }) {
                     <AnimatePresence mode="popLayout">
                         {plannedSprints.map((sprint) => (
                             <motion.div 
-                                layoutId={`sprint-${sprint.id}`} // Magic animation link
+                                layoutId={`sprint-${sprint.id}`}
                                 initial={{ opacity: 0, scale: 0.9 }} 
                                 animate={{ opacity: 1, scale: 1 }} 
                                 exit={{ opacity: 0, scale: 0.9 }}
@@ -137,21 +150,24 @@ export default function SprintsList({ projectId, onSelectSprint }) {
                                 className="cursor-pointer group bg-slate-900/50 border border-slate-800 rounded-2xl p-5 hover:bg-slate-800/80 hover:border-slate-700 transition-all flex flex-col justify-between"
                             >
                                 <div>
-                                    <h3 className="text-white font-bold mb-2">Sprint {sprint.id.split('_')[1].substring(0,6)}</h3>
+                                    {/* 🚀 Changed to sprintNumber */}
+                                    <h3 className="text-white font-bold mb-2">Sprint {sprint.sprintNumber}</h3>
                                     <p className="text-slate-500 text-xs flex items-center gap-1.5 mb-4">
-                                        <Calendar className="w-3 h-3"/> {new Date(sprint.startTime).toLocaleDateString()} - {new Date(sprint.endTime).toLocaleDateString()}
+                                        <Calendar className="w-3 h-3"/> {sprint.startTime ? new Date(sprint.startTime).toLocaleDateString() : 'TBD'} - {sprint.endTime ? new Date(sprint.endTime).toLocaleDateString() : 'TBD'}
                                     </p>
                                 </div>
 
                                 <div className="flex items-center justify-between mt-2 pt-4 border-t border-slate-800/60">
                                     <span className="text-slate-500 text-xs font-semibold">PLANNED</span>
                                     
-                                    <button 
-                                        onClick={(e) => handleStartSprint(sprint.id, e)}
-                                        className="flex items-center gap-1.5 text-xs font-bold text-indigo-400 hover:text-white hover:bg-indigo-600 bg-indigo-500/10 px-3 py-1.5 rounded-lg transition-all"
-                                    >
-                                        <Play className="w-3.5 h-3.5" /> Start
-                                    </button>
+                                    {userRole === "OWNER" && (
+                                        <button 
+                                            onClick={(e) => handleStartSprint(sprint.id, e)}
+                                            className="flex items-center gap-1.5 text-xs font-bold text-indigo-400 hover:text-white hover:bg-indigo-600 bg-indigo-500/10 px-3 py-1.5 rounded-lg transition-all"
+                                        >
+                                            <Play className="w-3.5 h-3.5" /> Start
+                                        </button>
+                                    )}
                                 </div>
                             </motion.div>
                         ))}

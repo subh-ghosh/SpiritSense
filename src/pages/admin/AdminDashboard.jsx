@@ -165,7 +165,14 @@ function ProjectDetailsView({ project, onBack }) {
   const fetchSprints = async () => {
     try {
       const res = await api.get(`/api/admin/dashboard/projects/${project.id}/sprints`);
-      setSprints(res.data);
+      
+      // 🚀 Add sequential sprintNumber based on order
+      const sequencedSprints = res.data.map((sprint, index) => ({
+        ...sprint,
+        sprintNumber: index + 1
+      }));
+      
+      setSprints(sequencedSprints);
     } catch (err) {
       toast.error("Failed to load sprints");
     } finally {
@@ -223,8 +230,9 @@ function ProjectDetailsView({ project, onBack }) {
                   </div>
                   
                   <div className="flex justify-between items-start mb-3 pr-8">
+                    {/* 🚀 Using sequential sprintNumber instead of random titles */}
                     <h4 className="font-bold text-white text-md group-hover:text-indigo-300 transition-colors truncate">
-                      {sprint.title || sprint.name || "Unnamed Sprint"}
+                      Sprint {sprint.sprintNumber}
                     </h4>
                     <span className={`px-2 py-1 text-[10px] font-bold rounded uppercase tracking-wider shrink-0 ml-2 ${
                       sprint.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
@@ -235,7 +243,7 @@ function ProjectDetailsView({ project, onBack }) {
                     </span>
                   </div>
                   
-                  {sprint.goal && <p className="text-sm text-slate-400 mb-4 line-clamp-2 pr-6">{sprint.goal}</p>}
+                  {/* Removed Sprint Goal here */}
                   
                   <div className="flex justify-between items-center text-xs font-semibold text-slate-500 mt-2 pt-3 border-t border-slate-800/50">
                     <div className="flex gap-4">
@@ -344,8 +352,9 @@ function SprintTasksView({ project, sprint, onBack }) {
             <p className="text-indigo-400 font-bold text-xs mb-2 uppercase tracking-wider flex items-center gap-2">
                <FolderGit2 className="w-3 h-3" /> {project.name}
             </p>
-            <h2 className="text-3xl font-bold text-white mb-2 truncate">{sprint.title || "Unnamed Sprint"}</h2>
-            <p className="text-slate-400 text-sm max-w-2xl">{sprint.goal || "No sprint goal defined."}</p>
+            {/* 🚀 Using sprintNumber here too */}
+            <h2 className="text-3xl font-bold text-white mb-2 truncate">Sprint {sprint.sprintNumber}</h2>
+            {/* Removed sprint.goal from here */}
           </div>
           <span className="px-4 py-1.5 bg-slate-950 text-slate-300 text-xs font-bold rounded-lg uppercase tracking-wider border border-slate-800 shrink-0 shadow-inner">
             {sprint.status || "PLANNED"}
@@ -369,7 +378,7 @@ function SprintTasksView({ project, sprint, onBack }) {
           <div className="divide-y divide-slate-800/50 bg-slate-900">
             {tasks.map(task => (
               <div key={task.id} className="p-6 hover:bg-slate-800/40 transition-colors flex gap-4 items-start group">
-                {task.status === 'DONE' ? (
+                {task.status === 'DONE' || task.status === 'COMPLETED' ? (
                   <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0 mt-0.5 opacity-80" />
                 ) : (
                   <CircleDashed className="w-6 h-6 text-slate-600 shrink-0 mt-0.5 group-hover:text-indigo-400 transition-colors" />
@@ -377,7 +386,7 @@ function SprintTasksView({ project, sprint, onBack }) {
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-1">
-                    <h4 className={`text-lg font-bold truncate ${task.status === 'DONE' ? 'text-slate-500 line-through' : 'text-slate-100'}`}>
+                    <h4 className={`text-lg font-bold truncate ${task.status === 'DONE' || task.status === 'COMPLETED' ? 'text-slate-500 line-through' : 'text-slate-100'}`}>
                       {task.title}
                     </h4>
                     <span className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase border ${getPriorityColor(task.priority)} shrink-0`}>
@@ -389,7 +398,7 @@ function SprintTasksView({ project, sprint, onBack }) {
                   
                   <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
                     <span className="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
-                      Status: <span className={task.status === 'DONE' ? 'text-emerald-400 font-bold ml-1' : 'text-slate-300 font-bold ml-1'}>{task.status || "TODO"}</span>
+                      Status: <span className={task.status === 'DONE' || task.status === 'COMPLETED' ? 'text-emerald-400 font-bold ml-1' : 'text-slate-300 font-bold ml-1'}>{task.status || "TODO"}</span>
                     </span>
                     {task.assigneeId && (
                       <span className="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
@@ -578,7 +587,7 @@ function UsersView() {
                   value={editingUser.email || ""} 
                   onChange={e => setEditingUser({...editingUser, email: e.target.value})}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-400 outline-none cursor-not-allowed"
-                  disabled // Recommended: don't let admins change user emails to avoid auth issues
+                  disabled
                 />
               </div>
 
