@@ -105,7 +105,7 @@ services:
 
   # ---------------- CHAT SERVICE ----------------
   chat-service:
-    image: subartaghosh/chat-service:v1
+    image: dockersubhh/chat-service:v1
     container_name: chat-service
     ports:
       - "8090:8090"
