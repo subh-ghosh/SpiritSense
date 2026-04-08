@@ -52,7 +52,7 @@ router.use('/projects', async (req, res) => {
         console.log("Calling Spring at:", targetUrl);
         console.log("PROJECT_SERVICE_URL env:", process.env.PROJECT_SERVICE_URL);
         // console.log(req.body);
-        
+
 
         const response = await axios({
             method: req.method,
@@ -77,7 +77,7 @@ router.use('/tasks', async (req, res) => {
         console.log("Calling Spring at:", targetUrl);
         console.log("WORK_SERVICE_URL env:", process.env.WORK_SERVICE_URL);
         // console.log(req.body);
-        
+
 
         const response = await axios({
             method: req.method,
@@ -102,7 +102,7 @@ router.use('/admin', async (req, res) => {
         const targetUrl = `${process.env.ADMIN_SERVICE_URL}${req.originalUrl}`;
         console.log("Calling Admin Service at:", targetUrl);
         console.log("ADMIN_SERVICE_URL env:", process.env.ADMIN_SERVICE_URL);
-        
+
         const response = await axios({
             method: req.method,
             url: targetUrl,
@@ -120,5 +120,24 @@ router.use('/admin', async (req, res) => {
     }
 });
 
+router.use('/chats', async (req, res) => {
+    try {
+        const targetUrl = `${process.env.CHAT_SERVICE_URL || 'http://localhost:8090'}${req.originalUrl}`;
+        console.log("Calling Chat Service at:", targetUrl);
+        const response = await axios({
+            method: req.method,
+            url: targetUrl,
+            data: req.body,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Id': req.headers['x-user-id']
+            }
+        });
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        console.error("Chat Gateway Error:", error.message);
+        res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
+    }
+});
 
 module.exports = router;
