@@ -3,14 +3,15 @@ import { useParams } from "react-router-dom";
 import Sidebar from "@/components/projects/Sidebar";
 import MembersPage from "@/components/projects/MemberPage";
 import SprintsList from "@/components/projects/SprintsList";
-import MyTasks from "@/components/tasks/MyTasks"; // <-- Import the new component
+import MyTasks from "@/components/tasks/MyTasks";
+import Chatroom from "@/components/projects/Chatroom";
 import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
 
 const ProjectPage = () => {
   const { projectId } = useParams();
   const { user } = useAuth();
-  
+
   const [userRole, setUserRole] = useState(null); // 'OWNER' or 'MEMBER'
   const [activeTab, setActiveTab] = useState("my-tasks"); // Default everyone to my-tasks initially
   const [selectedSprint, setSelectedSprint] = useState(null);
@@ -38,19 +39,19 @@ const ProjectPage = () => {
   return (
     <div className="flex h-screen bg-[#020617] text-white">
       {!selectedSprint ? (
-         <SprintsList 
-            projectId={projectId} 
-            onSelectSprint={setSelectedSprint} 
-            userRole={userRole} // <-- Pass role to hide buttons
-         />
+        <SprintsList
+          projectId={projectId}
+          onSelectSprint={setSelectedSprint}
+          userRole={userRole} // <-- Pass role to hide buttons
+        />
       ) : (
         <>
-          <Sidebar 
-             activeTab={activeTab} 
-             setActiveTab={setActiveTab} 
-             sprint={selectedSprint} 
-             onBack={() => setSelectedSprint(null)}
-             userRole={userRole} // <-- Pass role to Sidebar
+          <Sidebar
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            sprint={selectedSprint}
+            onBack={() => setSelectedSprint(null)}
+            userRole={userRole} // <-- Pass role to Sidebar
           />
           <div className="flex-1 p-8 overflow-y-auto">
             {activeTab === "my-tasks" && (
@@ -63,11 +64,9 @@ const ProjectPage = () => {
             )}
 
             {activeTab === "chat" && (
-              <div className="text-slate-400 border-2 border-dashed border-slate-800 rounded-3xl p-12 text-center mt-10">
-                Chatroom for Sprint {selectedSprint.sprintNumber} Coming Soon
-              </div>
+              <Chatroom sprintId={selectedSprint?.id} projectId={projectId} />
             )}
-            
+
             {activeTab === "dashboard" && (
               <div className="text-slate-400 border-2 border-dashed border-slate-800 rounded-3xl p-12 text-center mt-10">
                 Dashboard metrics for Sprint {selectedSprint.sprintNumber} Coming Soon
