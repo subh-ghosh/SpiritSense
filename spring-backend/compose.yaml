@@ -105,9 +105,7 @@ services:
 
   # ---------------- CHAT SERVICE ----------------
   chat-service:
-    build:
-      context: ../../chat-service
-      dockerfile: Dockerfile
+    image: subartaghosh/chat-service:v1
     container_name: chat-service
     ports:
       - "8090:8090"
