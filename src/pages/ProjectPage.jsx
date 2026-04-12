@@ -5,6 +5,7 @@ import MembersPage from "@/components/projects/MemberPage";
 import SprintsList from "@/components/projects/SprintsList";
 import MyTasks from "@/components/tasks/MyTasks";
 import Chatroom from "@/components/projects/Chatroom";
+import ProjectDashboard from "./ProjectDashboard";
 import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
 
@@ -68,9 +69,7 @@ const ProjectPage = () => {
             )}
 
             {activeTab === "dashboard" && (
-              <div className="text-slate-400 border-2 border-dashed border-slate-800 rounded-3xl p-12 text-center mt-10">
-                Dashboard metrics for Sprint {selectedSprint.sprintNumber} Coming Soon
-              </div>
+              <ProjectDashboard sprint={selectedSprint} />
             )}
           </div>
         </>

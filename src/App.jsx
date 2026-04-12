@@ -17,6 +17,7 @@ import ForgotPassword from "@/pages/auth/ForgotPassword";
 import VerifyOTP from "@/pages/auth/VerifyOTP";
 import UpdatePassword from "@/pages/auth/UpdatePassword";
 import Projects from "@/pages/Projects";
+import ProjectDashboard from "@/pages/ProjectDashboard";
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:projectId" element={<ProjectPage />} />
+          <Route path="/projects/:projectId/dashboard" element={<ProjectDashboard />} />
           <Route path="/login" element={<Login />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
