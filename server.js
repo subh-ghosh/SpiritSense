@@ -30,14 +30,21 @@ async function startKafka() {
         try {
             await consumer.connect();
             await consumer.subscribe({ topic: 'CHAT_MESSAGE_SENT', fromBeginning: false });
-            console.log(`🎧 Kafka Consumer connected: CHAT_MESSAGE_SENT`);
+            await consumer.subscribe({ topic: 'dashboard.updates', fromBeginning: false });
+            console.log(`🎧 Kafka Consumer connected: CHAT_MESSAGE_SENT, dashboard.updates`);
 
             await consumer.run({
-                eachMessage: async ({ message }) => {
+                eachMessage: async ({ topic, partition, message }) => {
                     try {
-                        const chatMsg = JSON.parse(message.value.toString());
-                        console.log(`📥 Kafka Event: Sprint ${chatMsg.channelId} | Content: "${chatMsg.content.substring(0, 20)}..."`);
-                        io.to(chatMsg.channelId).emit('receiveMessage', chatMsg);
+                        const payload = JSON.parse(message.value.toString());
+
+                        if (topic === 'CHAT_MESSAGE_SENT') {
+                            console.log(`📥 Kafka Event: Sprint ${payload.channelId} | Content: "${payload.content.substring(0, 20)}..."`);
+                            io.to(payload.channelId).emit('receiveMessage', payload);
+                        } else if (topic === 'dashboard.updates') {
+                            console.log(`📥 Kafka Event: Dashboard Update for ${payload.projectId} | Score: ${payload.healthScore}`);
+                            io.to(payload.projectId).emit('dashboardUpdate', payload);
+                        }
                     } catch (e) {
                         console.error("Failed to process Kafka message", e);
                     }

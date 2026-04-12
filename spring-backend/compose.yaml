@@ -9,7 +9,7 @@ services:
 
   # ---------------- AUTH ----------------
   auth:
-    image: sankethasher/springsense-authservice:v5
+    image: sankethasher/springsense-authservice:v6
     container_name: authservice
     ports:
       - "8080:8080"
@@ -47,7 +47,7 @@ services:
 
   # ---------------- PROJECT SERVICE ----------------
   project-service:
-    image: ishhu/project-service:v8
+    image: ishhu/project-service:v9
     container_name: project-service
     ports:
       - "8082:8082"
@@ -65,7 +65,7 @@ services:
 
   #-----------------TASK SERVICE------------------
   task-service:
-    image: dishikajain/task-service:v1
+    image: dishikajain/task-service:v2
     container_name: task-service
     ports:
       - "8087:8087"
@@ -83,7 +83,7 @@ services:
 
   # ---------------- ADMIN SERVICE ----------------
   admin-service:
-    image: sankethasher/admin-service:v1
+    image: parthkn/adminservice:v2
     container_name: admin-service
     ports:
       - "8085:8085"
@@ -113,6 +113,22 @@ services:
       - .env
     environment:
       PORT: 8090
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # ---------------- DASHBOARD SERVICE ----------------
+  dashboard-service:
+    image: sankethasher/dashboard-service:v1
+    container_name: dashboard-service
+    ports:
+      - "8088:8088"
+    env_file:
+      - .env
+    environment:
+      PORT: 8088
     depends_on:
       kafka:
         condition: service_healthy

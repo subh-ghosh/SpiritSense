@@ -140,4 +140,24 @@ router.use('/chats', async (req, res) => {
     }
 });
 
+router.use('/dashboard', async (req, res) => {
+    try {
+        const targetUrl = `${process.env.DASHBOARD_SERVICE_URL || 'http://localhost:8088'}${req.originalUrl}`;
+        console.log("Calling Dashboard Service at:", targetUrl);
+        const response = await axios({
+            method: req.method,
+            url: targetUrl,
+            data: req.body,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Id': req.headers['x-user-id']
+            }
+        });
+        res.status(response.status).json(response.data);
+    } catch (error) {
+        console.error("Dashboard Gateway Error:", error.message);
+        res.status(error.response?.status || 500).json(error.response?.data || { message: error.message });
+    }
+});
+
 module.exports = router;
