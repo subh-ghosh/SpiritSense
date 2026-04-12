@@ -161,7 +161,7 @@ public class AdminDashboardService {
     @Cacheable(value = "admin_sprint_tasks", key = "#sprintId")
     public List<TaskDto> fetchSprintTasks(String projectId, String sprintId) {
         log.info("Fetching tasks for sprint {} from Project Service", sprintId);
-        String url = taskServiceUrl + "/api/internal/tasks/project" + projectId + "/sprint/" + sprintId + "/tasks";
+        String url = taskServiceUrl + "/api/internal/tasks/project/" + projectId + "/sprint/" + sprintId;
         try {
             ResponseEntity<TaskDto[]> response = restTemplate.exchange(
                     url, HttpMethod.GET, getInternalHttpEntity(), TaskDto[].class
