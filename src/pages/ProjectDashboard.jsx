@@ -7,9 +7,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Activity, ShieldCheck, AlertTriangle, ShieldAlert, Wifi, WifiOff, Download, CheckCircle2, Circle, Clock } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
-const ProjectDashboard = ({ sprint }) => {
-  const { projectId } = useParams();
-  const { user } = useAuth();
+const ProjectDashboard = ({ sprint, projectId: propProjectId, isAdmin }) => {
+  const params = useParams();
+  const projectId = propProjectId || params.projectId;
+  
+  // Conditionally hook Auth context; Admin might not use UserAuth
+  let user = null;
+  try {
+      const auth = useAuth();
+      user = auth?.user;
+  } catch (e) {}
+
   const [healthData, setHealthData] = useState(null);
   const [taskData, setTaskData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,9 +27,13 @@ const ProjectDashboard = ({ sprint }) => {
     // Initial fetch
     const fetchData = async () => {
       try {
+        const taskEndpoint = isAdmin 
+            ? `/api/admin/dashboard/projects/${projectId}/sprints/${sprint?.id}/tasks`
+            : `/api/tasks/project/${projectId}/sprint/${sprint?.id}`;
+
         const [healthRes, tasksRes] = await Promise.all([
           api.get(`/api/dashboard/${projectId}/health`),
-          api.get(`/api/tasks/project/${projectId}/sprint/${sprint?.id}`, { headers: { "X-User-Id": user?.userId } })
+          api.get(taskEndpoint, { headers: { "X-User-Id": user?.userId } })
         ]);
         setHealthData(healthRes.data);
         setTaskData(tasksRes.data);
@@ -40,7 +52,10 @@ const ProjectDashboard = ({ sprint }) => {
     const refetchTasks = async () => {
         if (!sprint?.id) return;
         try {
-            const res = await api.get(`/api/tasks/project/${projectId}/sprint/${sprint.id}`, { headers: { "X-User-Id": user?.userId } });
+            const taskEndpoint = isAdmin 
+                ? `/api/admin/dashboard/projects/${projectId}/sprints/${sprint.id}/tasks`
+                : `/api/tasks/project/${projectId}/sprint/${sprint.id}`;
+            const res = await api.get(taskEndpoint, { headers: { "X-User-Id": user?.userId } });
             setTaskData(res.data);
         } catch (e) {
             console.error(e);
