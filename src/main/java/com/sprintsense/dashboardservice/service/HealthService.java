@@ -8,6 +8,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -33,12 +34,20 @@ public class HealthService {
                 .projectId(projectId)
                 .healthScore(100.0) // Start healthy
                 .healthStatus("HEALTHY")
+                .history(new ArrayList<>())
                 .build();
         });
+
+        if (report.getHistory() == null) {
+            report.setHistory(new ArrayList<>());
+        }
 
         double currentScore = report.getHealthScore();
         
         switch (eventType) {
+            case "TASK_CREATED":
+                currentScore -= 2.0;
+                break;
             case "TASK_BLOCKED":
                 currentScore -= 15.0;
                 break;
@@ -64,6 +73,9 @@ public class HealthService {
             report.setHealthStatus("CRITICAL");
         }
 
+        // Add history
+        report.getHistory().add(new Report.HealthHistory(System.currentTimeMillis(), currentScore));
+
         reportRepository.save(report);
         log.info("Updated health report for project {}: Score {}, Status {}", projectId, currentScore, report.getHealthStatus());
 
@@ -75,6 +87,7 @@ public class HealthService {
         event.put("projectId", projectId);
         event.put("healthScore", currentScore);
         event.put("healthStatus", report.getHealthStatus());
+        event.put("history", report.getHistory());
         event.put("timestamp", System.currentTimeMillis());
         kafkaTemplate.send("dashboard.updates", projectId, event);
     }

@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -21,6 +22,9 @@ public class Report {
     private double healthScore;
     private String healthStatus;
     private List<Contribution> contribution;
+    
+    @Builder.Default
+    private List<HealthHistory> history = new ArrayList<>();
 
     @Data
     @AllArgsConstructor
@@ -28,5 +32,13 @@ public class Report {
     public static class Contribution {
         private String userId;
         private double percent;
+    }
+    
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class HealthHistory {
+        private long timestamp;
+        private double score;
     }
 }
