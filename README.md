@@ -8,11 +8,11 @@ The platform combines secure authentication, project creation, member management
 
 The project was developed as a team effort, with major contributions aligned to the current module structure of the repository.
 
-- **Sanket Dey** contributed to the authentication flow and major backend service foundations, including the auth service, dashboard-related backend work, and core platform integration.
-- **Parth** contributed to the admin module, including administrative monitoring, user/project management flows, and related backend service work.
-- **Dishika Jain** contributed to the task management module, including task-service functionality and task execution workflows.
-- **Isha Sharma** contributed to the project management module, including project-service functionality, workspace operations, and sprint-related project flows.
-- **Subarta Ghosh** contributed to the chat and collaboration workflow, frontend integration, repository consolidation, documentation alignment, and overall project assembly into the final monorepo structure.
+- **[sanket-hasher](https://github.com/sanket-hasher)** contributed to the authentication flow and major backend service foundations, including the auth service, dashboard-related backend work, and core platform integration.
+- **[Parth-kn](https://github.com/Parth-kn)** contributed to the admin module, including administrative monitoring, user/project management flows, and related backend service work.
+- **[dishikajain](https://github.com/dishikajain)** contributed to the task management module, including task-service functionality and task execution workflows.
+- **[ISharmaCodes](https://github.com/ISharmaCodes)** contributed to the project management module, including project-service functionality, workspace operations, and sprint-related project flows.
+- **[subh-ghosh](https://github.com/subh-ghosh)** contributed to the chat and collaboration workflow, frontend integration, repository consolidation, documentation alignment, and overall project assembly into the final monorepo structure.
 
 In the current monorepo:
 
