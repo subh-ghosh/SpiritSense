@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SprintSense Feature Screen</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: rgba(15, 23, 42, 0.82);
+      --line: rgba(71, 85, 105, 0.45);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --indigo: #4f46e5;
+      --rose: #e11d48;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.22), transparent 28%),
+        radial-gradient(circle at top right, rgba(225, 29, 72, 0.15), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #050b18 100%);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+    }
+    .frame { width: 100%; height: 100%; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 22px; border: 1px solid var(--line); border-radius: 24px;
+      background: rgba(2, 6, 23, 0.5); backdrop-filter: blur(14px);
+    }
+    .brand { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 10px; }
+    .brand-badge { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 0 18px rgba(99, 102, 241, 0.8); }
+    .top-actions { display: flex; gap: 12px; align-items: center; }
+    .pill {
+      padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line);
+      color: var(--muted); background: rgba(15, 23, 42, 0.6); font-weight: 600; font-size: 14px;
+    }
+    .cta {
+      background: var(--indigo); color: white; border: none; padding: 12px 18px;
+      border-radius: 16px; font-weight: 700; box-shadow: 0 10px 30px rgba(79, 70, 229, 0.35);
+    }
+    .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; flex: 1; min-height: 0; }
+    .panel {
+      border: 1px solid var(--line); border-radius: 28px; background: var(--panel);
+      backdrop-filter: blur(20px); box-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
+    }
+    .hero-copy { padding: 42px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+    h1 { margin: 0; font-size: 68px; line-height: 1.02; letter-spacing: -0.05em; }
+    .lead { font-size: 24px; color: var(--muted); max-width: 720px; line-height: 1.45; }
+    .grid2, .grid3, .grid4 { display: grid; gap: 18px; }
+    .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      border: 1px solid rgba(71, 85, 105, 0.35); background: rgba(15, 23, 42, 0.85);
+      border-radius: 22px; padding: 18px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .subtle, .screen-note { color: var(--muted); font-size: 14px; }
+    .metric { font-size: 44px; font-weight: 900; line-height: 1; }
+    .sidebar-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; flex: 1; min-height: 0; }
+    .sidebar { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+    .nav-item {
+      padding: 14px 16px; border-radius: 16px; font-weight: 700;
+      color: var(--muted); background: rgba(15, 23, 42, 0.5); border: 1px solid transparent;
+    }
+    .nav-item.active { color: white; background: rgba(79, 70, 229, 0.18); border-color: rgba(99, 102, 241, 0.35); }
+    .content { padding: 26px; display: flex; flex-direction: column; gap: 18px; min-width: 0; min-height: 0; }
+    .content-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .title { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
+    .button-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-secondary, .btn-danger, .btn-accent {
+      border: 1px solid var(--line); border-radius: 14px; padding: 11px 15px; font-weight: 700;
+      font-size: 14px; background: rgba(15, 23, 42, 0.72); color: var(--text);
+    }
+    .btn-danger { background: rgba(225, 29, 72, 0.16); color: #fda4af; }
+    .btn-accent { background: rgba(79, 70, 229, 0.18); color: #c7d2fe; }
+    .project-card { min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      border: 1px solid rgba(71, 85, 105, 0.45); background: rgba(15, 23, 42, 0.7); color: #cbd5e1;
+    }
+    .badge.indigo { color: #c7d2fe; background: rgba(79, 70, 229, 0.18); }
+    .badge.rose { color: #fecdd3; background: rgba(225, 29, 72, 0.16); }
+    .badge.emerald { color: #a7f3d0; background: rgba(16, 185, 129, 0.16); }
+    .badge.amber { color: #fde68a; background: rgba(245, 158, 11, 0.14); }
+    .mini-chart {
+      height: 220px; border-radius: 24px;
+      background: linear-gradient(180deg, rgba(79,70,229,0.18), rgba(79,70,229,0.02)), rgba(15,23,42,0.9);
+      position: relative; overflow: hidden; border: 1px solid rgba(71, 85, 105, 0.35);
+    }
+    .mini-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .list-item {
+      padding: 16px; border-radius: 18px; border: 1px solid rgba(71, 85, 105, 0.3);
+      background: rgba(2, 6, 23, 0.36); display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .chat { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+    .bubble { max-width: 70%; padding: 16px 18px; border-radius: 22px; font-size: 15px; line-height: 1.45; }
+    .bubble.me { align-self: flex-end; background: var(--indigo); color: white; border-bottom-right-radius: 8px; }
+    .bubble.other { align-self: flex-start; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(71, 85, 105, 0.35); border-bottom-left-radius: 8px; }
+    .table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .table th, .table td { padding: 14px 12px; text-align: left; border-bottom: 1px solid rgba(71, 85, 105, 0.24); }
+    .table th { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .form-card { width: 500px; margin: auto; padding: 34px; display: flex; flex-direction: column; gap: 16px; }
+    .input {
+      height: 54px; border-radius: 18px; border: 1px solid rgba(71, 85, 105, 0.4);
+      background: rgba(15, 23, 42, 0.5); color: var(--text); display: flex; align-items: center; padding: 0 18px; font-size: 15px;
+    }
+    .split { display: grid; grid-template-columns: 1fr 520px; gap: 26px; flex: 1; min-height: 0; }
+    .mock-modal {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex;
+      align-items: center; justify-content: center; backdrop-filter: blur(6px);
+    }
+    .modal-card {
+      width: 540px; border-radius: 26px; padding: 28px; background: #0b1222;
+      border: 1px solid rgba(71, 85, 105, 0.4); box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .caption { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const view = new URLSearchParams(location.search).get("view") || "home";
+    const app = document.getElementById("app");
+    function topbar(actions = '<div class="top-actions"><div class="pill">Realtime Team Sync</div><button class="cta">Open Workspace</button></div>') {
+      return `<div class="topbar"><div class="brand"><span class="brand-badge"></span> SprintSense</div>${actions}</div>`;
+    }
+    function shell(sidebarItems, content) {
+      return `<div class="frame">${topbar()}<div class="sidebar-layout"><div class="panel sidebar">${sidebarItems}</div><div class="panel content">${content}</div></div></div>`;
+    }
+    const screens = {
+      home: `<div class="frame">${topbar('<div class="top-actions"><div class="pill">Welcome back, Sanket</div><button class="cta">Start Building with Intelligence</button></div>')}<div class="hero"><div class="panel hero-copy"><div class="badge indigo" style="width:max-content">Awareness Driven Delivery</div><h1>Awareness is<br>Project Reality.</h1><div class="lead">SprintSense helps teams manage projects, plan sprints, collaborate in real time, and track health signals through a single intelligent workspace.</div><div class="button-row"><button class="cta">Open Projects</button><button class="btn-secondary">Review Dashboard</button></div></div><div class="panel content"><div class="grid2"><div class="card"><div class="card-title">Active Projects</div><div class="metric">12</div><div class="subtle">Across engineering and analytics teams</div></div><div class="card"><div class="card-title">Live Health Score</div><div class="metric" style="color:#a7f3d0">87</div><div class="subtle">Healthy collaboration momentum</div></div></div><div class="mini-chart"><svg viewBox="0 0 640 220" preserveAspectRatio="none"><polyline fill="none" stroke="#818cf8" stroke-width="5" points="20,180 110,150 180,155 260,120 330,138 420,92 500,104 620,56"/></svg></div><div class="grid3"><div class="card"><div class="card-title">Chat Active</div><div class="subtle">14 unread updates across sprint rooms</div></div><div class="card"><div class="card-title">Tasks Completed</div><div class="subtle">37 items closed this week</div></div><div class="card"><div class="card-title">Risk Alerts</div><div class="subtle">2 blockers flagged for owner review</div></div></div></div></div></div>`,
+      login: `<div class="frame">${topbar('<div class="top-actions"><div class="pill">Public Access</div></div>')}<div class="split"><div class="panel hero-copy"><div class="badge indigo" style="width:max-content">Team Observatory</div><h1 style="font-size:62px">Continue to your<br>project observatory</h1><div class="lead">Secure sign in for members, owners, and administrators with unified access to project collaboration tools.</div></div><div class="panel form-card"><div class="caption">Sign In</div><div class="screen-note">Continue to your project observatory</div><div class="input">Email Address</div><div class="input">Password</div><button class="cta" style="width:100%">Sign In</button><div class="btn-secondary" style="text-align:center">Forgot Password?</div><div class="btn-secondary" style="text-align:center">Go to Admin Portal</div></div></div></div>`,
+      signup: `<div class="frame">${topbar('<div class="top-actions"><div class="pill">Registration Flow</div></div>')}<div class="split"><div class="panel hero-copy"><div class="badge indigo" style="width:max-content">Join SprintSense</div><h1 style="font-size:62px">The first observatory<br>for team coordination</h1><div class="lead">Users can join quickly through Google-based signup or complete manual account creation from the email workflow.</div></div><div class="panel form-card"><div class="caption">Create Account</div><div class="btn-secondary" style="text-align:center; padding:16px">Sign Up With Google</div><div class="screen-note" style="text-align:center">Or manual signup</div><div class="btn-accent" style="text-align:center; padding:16px">Create with Email</div><div class="screen-note" style="text-align:center">Already have an account? Sign In</div></div></div></div>`,
+      forgot: `<div class="frame">${topbar('<div class="top-actions"><div class="pill">Recovery Flow</div></div>')}<div class="split"><div class="panel hero-copy"><div class="badge amber" style="width:max-content">Account Recovery</div><h1 style="font-size:60px">Reset access through<br>OTP verification</h1><div class="lead">The password recovery sequence collects the email address, sends a verification code, validates OTP, and completes password update securely.</div></div><div class="panel form-card"><div class="caption">Recover Account</div><div class="screen-note">Enter your email to receive a reset code</div><div class="input">Email Address</div><button class="cta" style="width:100%">Send Reset Code</button><div class="btn-secondary" style="text-align:center">Back to Login</div></div></div></div>`,
+      projects: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item active">Projects</div><div class="nav-item">Back to Dashboard</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Projects</div><div class="screen-note">Manage your workspaces and teams</div></div><div class="button-row"><div class="pill">Active (3)</div><div class="pill">Archived (1)</div><button class="cta">New Project</button></div></div><div class="grid3"><div class="card project-card"><div><div class="badge indigo">Owner</div><div class="title" style="font-size:22px; margin-top:16px">Realtime Collaboration Hub</div><div class="screen-note">Created 12 Apr 2026</div></div><div class="button-row"><button class="btn-secondary">Add</button><button class="btn-secondary">Archive</button><button class="btn-danger">Delete</button></div></div><div class="card project-card"><div><div class="badge">Member</div><div class="title" style="font-size:22px; margin-top:16px">Sprint Analytics Engine</div><div class="screen-note">Created 11 Apr 2026</div></div><div class="button-row"><button class="btn-secondary">Open</button></div></div><div class="card project-card"><div><div class="badge indigo">Owner</div><div class="title" style="font-size:22px; margin-top:16px">Team Delivery Radar</div><div class="screen-note">Created 10 Apr 2026</div></div><div class="button-row"><button class="btn-secondary">Add</button><button class="btn-secondary">Archive</button><button class="btn-danger">Delete</button></div></div></div>`),
+      createproject: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item active">Projects</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Projects</div><div class="screen-note">Create and manage workspaces</div></div></div><div class="grid3"><div class="card project-card"></div><div class="card project-card"></div><div class="card project-card"></div></div><div class="mock-modal"><div class="modal-card"><div class="caption">Create New Project</div><div class="screen-note">Set up a fresh project workspace for your team</div><div class="input">Project Name</div><div class="input">Short Description</div><div class="button-row"><button class="btn-secondary">Cancel</button><button class="cta">Create Project</button></div></div></div>`),
+      addmember: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item active">Projects</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Realtime Collaboration Hub</div><div class="screen-note">Manage project team composition</div></div></div><div class="grid3"><div class="card"><div class="card-title">Current Members</div><div class="list"><div class="list-item"><span>Sanket Dey</span><span class="badge indigo">Owner</span></div><div class="list-item"><span>Parth</span><span class="badge">Member</span></div></div></div></div><div class="mock-modal"><div class="modal-card"><div class="caption">Add Member</div><div class="screen-note">Invite a collaborator into the current workspace</div><div class="input">Email Address</div><div class="input">Role: MEMBER</div><div class="button-row"><button class="btn-secondary">Close</button><button class="cta">Add to Project</button></div></div></div>`),
+      sprints: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item">Back to Projects</div><div class="nav-item active">Project Sprints</div><div class="nav-item">My Tasks</div><div class="nav-item">Chatroom</div><div class="nav-item">Dashboard</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Project Sprints</div><div class="screen-note">Manage active work and planned sprint backlog</div></div><button class="cta">Plan New Sprint</button></div><div class="card"><div class="card-title">Current Active Sprint</div><div class="list-item"><div><strong>Sprint 2</strong><div class="screen-note">Ends 25 Apr 2026</div></div><span class="badge indigo">Active</span></div></div><div class="card"><div class="card-title">Future Sprints</div><div class="grid3"><div class="card"><div class="card-title">Sprint 3</div><div class="screen-note">Planned 26 Apr - 02 May</div><button class="btn-accent">Start</button></div><div class="card"><div class="card-title">Sprint 4</div><div class="screen-note">Planned 03 May - 09 May</div><button class="btn-accent">Start</button></div><div class="card"><div class="card-title">Sprint 5</div><div class="screen-note">Planned 10 May - 16 May</div><button class="btn-accent">Start</button></div></div></div>`),
+      mytasks: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item">Back</div><div class="nav-item active">My Tasks</div><div class="nav-item">Members</div><div class="nav-item">Chatroom</div><div class="nav-item">Dashboard</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">My Tasks</div><div class="screen-note">Manage your workload for Sprint 2</div></div></div><div class="grid2"><div class="card"><div class="card-title">Implement chat persistence</div><div class="screen-note">Persist sprint messages and validate message retrieval flow.</div><div class="button-row"><span class="badge amber">In Progress</span></div></div><div class="card"><div class="card-title">Integrate analytics export</div><div class="screen-note">Generate downloadable CSV from dashboard metrics.</div><div class="button-row"><span class="badge emerald">Done</span></div></div><div class="card"><div class="card-title">Refine password reset flow</div><div class="screen-note">Validate OTP and password update experience.</div><div class="button-row"><span class="badge rose">Blocked</span></div></div><div class="card"><div class="card-title">Sprint planning review</div><div class="screen-note">Inspect timelines and open dependencies before next sprint.</div><div class="button-row"><span class="badge">Todo</span></div></div></div>`),
+      members: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item">Back</div><div class="nav-item">My Tasks</div><div class="nav-item active">Members</div><div class="nav-item">Chatroom</div><div class="nav-item">Dashboard</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Assign Tasks</div><div class="screen-note">Assign work to members for the selected sprint timeline</div></div></div><div class="grid3"><div class="card"><div class="card-title">Sanket Dey</div><div class="screen-note">Owner · sanket@example.com</div><button class="btn-accent">Assign Task</button></div><div class="card"><div class="card-title">Parth</div><div class="screen-note">Member · parth@example.com</div><button class="btn-accent">Assign Task</button></div><div class="card"><div class="card-title">Dishika Jain</div><div class="screen-note">Member · dishika@example.com</div><button class="btn-accent">Assign Task</button></div></div><div class="mock-modal"><div class="modal-card"><div class="caption">Create Task</div><div class="input">Task Title</div><div class="input">Task Description</div><div class="input">Priority: HIGH</div><div class="button-row"><button class="btn-secondary">Cancel</button><button class="cta">Assign Task</button></div></div></div>`),
+      chat: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item">Back</div><div class="nav-item">My Tasks</div><div class="nav-item">Members</div><div class="nav-item active">Chatroom</div><div class="nav-item">Dashboard</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Sprint Chatroom</div><div class="screen-note">Real-time conversation for Sprint 2</div></div><span class="badge indigo">Live Socket Connected</span></div><div class="panel" style="flex:1; padding:24px; display:flex; flex-direction:column; min-height:0;"><div class="chat" style="flex:1"><div class="bubble other"><strong>Parth</strong><br>Dashboard metrics are updating after the latest task status changes.</div><div class="bubble me">I’m validating the chat history load and optimistic send behavior now.</div><div class="bubble other"><strong>Dishika</strong><br>Blocked task has been flagged. Please review dependency mapping.</div><div class="bubble me">Perfect. I’ll include that in the sprint review note.</div></div><div class="input" style="margin-top:auto">Message Sprint 2...</div></div>`),
+      dashboard: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> SprintSense</div><div class="nav-item">Back</div><div class="nav-item">My Tasks</div><div class="nav-item">Members</div><div class="nav-item">Chatroom</div><div class="nav-item active">Dashboard</div><div style="flex:1"></div><div class="nav-item">Logout</div>`, `<div class="content-header"><div><div class="title">Project Intelligence</div><div class="screen-note">Live health awareness for project P-1024</div></div><button class="btn-accent">Export CSV</button></div><div class="card" style="background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3)"><strong>Awareness Insight:</strong> All systems optimal. The sprint pipeline is progressing efficiently with no major bottlenecks detected.</div><div class="grid4"><div class="card"><div class="card-title">Health Score</div><div class="metric" style="color:#a7f3d0">87</div><div class="badge emerald">Healthy</div></div><div class="card"><div class="card-title">Total Tasks</div><div class="metric">18</div><div class="screen-note">Current sprint roster</div></div><div class="card"><div class="card-title">Completed</div><div class="metric" style="color:#a7f3d0">11</div><div class="screen-note">Closed successfully</div></div><div class="card"><div class="card-title">Blocked</div><div class="metric" style="color:#fda4af">2</div><div class="screen-note">Need intervention</div></div></div><div class="mini-chart"><svg viewBox="0 0 640 220" preserveAspectRatio="none"><polyline fill="none" stroke="#34d399" stroke-width="5" points="18,166 90,152 170,140 240,132 320,120 405,104 486,86 622,74"/></svg></div>`),
+      adminlogin: `<div class="frame">${topbar('<div class="top-actions"><div class="pill">Administrative Access</div></div>')}<div class="split"><div class="panel hero-copy"><div class="badge rose" style="width:max-content">System Administration</div><h1 style="font-size:60px">Administrative oversight<br>for the whole platform</h1><div class="lead">Admins can review projects, drill into sprint tasks, inspect analytics, and manage users across the system.</div></div><div class="panel form-card"><div class="caption">Admin Portal</div><div class="screen-note">System configuration and oversight</div><div class="input">Admin Username</div><div class="input">Password</div><button class="cta" style="width:100%; background:var(--rose)">Authorize</button></div></div></div>`,
+      adminprojects: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> System Admin</div><div class="nav-item active">Projects</div><div class="nav-item">Users</div><div style="flex:1"></div><div class="nav-item">Sign Out</div>`, `<div class="content-header"><div><div class="title">Project Matrix</div><div class="screen-note">Platform-wide project monitoring</div></div><div class="button-row"><span class="badge rose">Active</span><span class="badge">Archived</span></div></div><div class="grid3"><div class="card project-card"><div><div class="title" style="font-size:22px">Realtime Collaboration Hub</div><div class="screen-note">ID: PRJ-RT-2201</div></div><div class="screen-note">Created by user 84ac2f...</div></div><div class="card project-card"><div><div class="title" style="font-size:22px">Sprint Analytics Engine</div><div class="screen-note">ID: PRJ-AN-2202</div></div><div class="screen-note">Created by user 71bd9a...</div></div><div class="card project-card"><div><div class="title" style="font-size:22px">Team Delivery Radar</div><div class="screen-note">ID: PRJ-TD-2203</div></div><div class="screen-note">Created by user 62ce1d...</div></div></div>`),
+      admindetails: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> System Admin</div><div class="nav-item active">Projects</div><div class="nav-item">Users</div><div style="flex:1"></div><div class="nav-item">Sign Out</div>`, `<div class="content-header"><div><div class="title">Realtime Collaboration Hub</div><div class="screen-note">Project ID: PRJ-RT-2201</div></div><span class="badge rose">Active Project</span></div><div class="grid2"><div class="card"><div class="card-title">Project Sprints</div><div class="list"><div class="list-item"><div><strong>Sprint 1</strong><div class="screen-note">Completed</div></div><span class="badge">Completed</span></div><div class="list-item"><div><strong>Sprint 2</strong><div class="screen-note">Active timeline</div></div><span class="badge indigo">Active</span></div><div class="list-item"><div><strong>Sprint 3</strong><div class="screen-note">Planned timeline</div></div><span class="badge amber">Planned</span></div></div></div><div class="card"><div class="card-title">Team Members</div><div class="list"><div class="list-item"><span>Sanket Dey</span><span class="badge indigo">Owner</span></div><div class="list-item"><span>Parth</span><span class="badge">Member</span></div><div class="list-item"><span>Dishika Jain</span><span class="badge">Member</span></div><div class="list-item"><span>Isha Sharma</span><span class="badge">Member</span></div></div></div></div>`),
+      admintasks: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> System Admin</div><div class="nav-item active">Projects</div><div class="nav-item">Users</div><div style="flex:1"></div><div class="nav-item">Sign Out</div>`, `<div class="content-header"><div><div class="title">Sprint 2</div><div class="screen-note">Task roster for project Realtime Collaboration Hub</div></div><div class="button-row"><span class="badge indigo">Task Roster</span><span class="badge">Project Analytics</span></div></div><div class="card"><table class="table"><thead><tr><th>Task</th><th>Priority</th><th>Status</th><th>Assignee</th></tr></thead><tbody><tr><td>Implement socket room join recovery</td><td><span class="badge rose">High</span></td><td><span class="badge emerald">Done</span></td><td>Sanket</td></tr><tr><td>Validate dashboard export CSV</td><td><span class="badge amber">Medium</span></td><td><span class="badge indigo">In Progress</span></td><td>Parth</td></tr><tr><td>Improve add member workflow</td><td><span class="badge">Low</span></td><td><span class="badge amber">Planned</span></td><td>Dishika</td></tr><tr><td>Review blocked dependency map</td><td><span class="badge rose">High</span></td><td><span class="badge rose">Blocked</span></td><td>Isha</td></tr></tbody></table></div>`),
+      adminanalytics: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> System Admin</div><div class="nav-item active">Projects</div><div class="nav-item">Users</div><div style="flex:1"></div><div class="nav-item">Sign Out</div>`, `<div class="content-header"><div><div class="title">Project Analytics & Reports</div><div class="screen-note">Admin-level sprint analytics view</div></div><button class="btn-accent">Export CSV</button></div><div class="grid4"><div class="card"><div class="card-title">Health</div><div class="metric" style="color:#a7f3d0">82</div><div class="badge emerald">Healthy</div></div><div class="card"><div class="card-title">Total Tasks</div><div class="metric">14</div><div class="screen-note">Across current sprint</div></div><div class="card"><div class="card-title">Completed</div><div class="metric" style="color:#a7f3d0">8</div><div class="screen-note">Resolved items</div></div><div class="card"><div class="card-title">Blocked</div><div class="metric" style="color:#fda4af">1</div><div class="screen-note">Needs follow-up</div></div></div><div class="mini-chart"><svg viewBox="0 0 640 220" preserveAspectRatio="none"><polyline fill="none" stroke="#fb7185" stroke-width="5" points="24,172 100,170 182,154 260,134 342,124 432,118 526,102 618,90"/></svg></div><div class="card"><div class="card-title">Generated Awareness Insight</div><div class="screen-note">The team has healthy execution velocity with one moderate-risk dependency requiring owner review.</div></div>`),
+      adminusers: shell(`<div class="brand" style="font-size:24px"><span class="brand-badge"></span> System Admin</div><div class="nav-item">Projects</div><div class="nav-item active">Users</div><div style="flex:1"></div><div class="nav-item">Sign Out</div>`, `<div class="content-header"><div><div class="title">System Users</div><div class="screen-note">Review and manage platform accounts</div></div></div><div class="card"><table class="table"><thead><tr><th>User Details</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody><tr><td>Sanket Dey<br><span class="screen-note">sanket@example.com</span></td><td><span class="badge indigo">Super Admin</span></td><td><span class="badge emerald">Active</span></td><td>Edit · Delete</td></tr><tr><td>Parth<br><span class="screen-note">parth@example.com</span></td><td><span class="badge">User</span></td><td><span class="badge emerald">Active</span></td><td>Edit · Delete</td></tr><tr><td>Dishika Jain<br><span class="screen-note">dishika@example.com</span></td><td><span class="badge">User</span></td><td><span class="badge">Inactive</span></td><td>Edit · Delete</td></tr><tr><td>Isha Sharma<br><span class="screen-note">isha@example.com</span></td><td><span class="badge">Moderator</span></td><td><span class="badge emerald">Active</span></td><td>Edit · Delete</td></tr></tbody></table></div><div class="mock-modal"><div class="modal-card"><div class="caption">Edit User Profile</div><div class="input">Username: Sanket Dey</div><div class="input">Email: sanket@example.com</div><div class="input">Role: SUPER_ADMIN</div><div class="button-row"><button class="btn-secondary">Cancel</button><button class="cta">Save Changes</button></div></div></div>`)
+    };
+    app.innerHTML = screens[view] || screens.home;
+  </script>
+</body>
+</html>
