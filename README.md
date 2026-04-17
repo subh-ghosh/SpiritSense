@@ -1,6 +1,6 @@
 # SpiritSense
 
-SpiritSense is a unified monorepo for the collaborative project management platform, combining the frontend, Node backend, Spring backend services, and project documentation in one repository.
+SpiritSense is a full stack collaborative project management platform designed to help teams plan, execute, and monitor software projects in one connected workspace. The system integrates secure authentication, project and member management, sprint planning, task tracking, real-time chat, analytics dashboards, and administrative controls across frontend and backend services.
 
 Imported repositories keep their original Git history where source access was available, so existing contributor information remains preserved in the monorepo history.
 
