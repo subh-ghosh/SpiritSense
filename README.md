@@ -4,6 +4,24 @@ SpiritSense is a full stack collaborative project management platform built to h
 
 The platform combines secure authentication, project creation, member management, sprint planning, task assignment, real-time chat, analytics dashboards, and administrative monitoring. Its goal is not only to store project data, but to improve project awareness by making responsibilities, progress, collaboration, and project health visible throughout the full workflow.
 
+## Contributions
+
+The project was developed as a team effort, with major contributions aligned to the current module structure of the repository.
+
+- **Sanket Dey** contributed to the authentication flow and major backend service foundations, including the auth service, dashboard-related backend work, and core platform integration.
+- **Parth** contributed to the admin module, including administrative monitoring, user/project management flows, and related backend service work.
+- **Dishika Jain** contributed to the task management module, including task-service functionality and task execution workflows.
+- **Isha Sharma** contributed to the project management module, including project-service functionality, workspace operations, and sprint-related project flows.
+- **Subarta Ghosh** contributed to the chat and collaboration workflow, frontend integration, repository consolidation, documentation alignment, and overall project assembly into the final monorepo structure.
+
+In the current monorepo:
+
+- `auth-service` and major backend platform setup reflect Sanket Dey’s contributions.
+- `Admin-Service` reflects Parth’s contributions.
+- `task-service` corresponds to Dishika Jain’s contribution area.
+- `project-service` corresponds to Isha Sharma’s contribution area.
+- `chat-service`, frontend alignment, documentation packaging, and final repository organization reflect Subarta Ghosh’s contribution area.
+
 ## Problem Statement
 
 In many student and small-team software projects, collaboration becomes fragmented across separate tools for chat, notes, sprint plans, and progress tracking. This creates confusion because team members may not know which work is active, who owns a specific task, which tasks are blocked, or whether the project is moving according to plan.
